@@ -44,11 +44,15 @@ details{margin-top:6px}
   .layout{grid-template-columns:minmax(0,1fr)}
   #scene{max-height:310px}
 }
-</style></head><body><main><header><div><h1>地層ボーリング 3D</h1><p class="sub">柱状図と3Dで地層のつながりを観察しよう。</p></div><div class="toolbar"><label for="level">地形</label><select id="level"><option value="long-flat">細長い平らな土地</option><option value="long">細長い丘と谷</option><option value="flat">平らな地表</option><option value="terrain">山と谷</option></select><label for="structure">地層</label><select id="structure"><option value="simple">簡単な地層</option><option value="complex">複雑な地層</option></select><button id="next">次の地層</button></div></header><p id="guidance" aria-live="polite"></p><div class="layout"><section class="panel"><div class="scene-heading"><h2 id="modelTitle">調査地図</h2><button id="check" class="primary" type="button" aria-pressed="false" aria-controls="scene">答えを3Dで見る</button></div><div class="views"><button id="map" class="on">真上から（地図）</button><button id="three">3Dで見る</button></div><svg id="scene" viewBox="0 0 560 390" aria-label="地形と地層のモデル"></svg><div class="toolbar" style="margin-top:7px"><button id="rotate" disabled>90°回転</button><button id="resetView" disabled>視点を戻す</button><button id="sideView" disabled>真横から見る</button></div><div class="legend" id="legend"></div><p id="hint" class="note"></p></section><div class="observations"><section class="panel side"><h2>地図の地点をボーリング</h2><p class="sub">地図上の地点か、下のボタンをタップ。</p><div class="sites" id="sites"></div><div id="count" class="status"></div><div class="feedback" id="feedback" aria-live="polite">地点を選ぶと柱状図を表示します。</div></section><section class="panel wide"><div class="toolbar" style="justify-content:space-between"><div><h2>ボーリング柱状図</h2></div><div class="toolbar coltabs"><button id="depth" class="on">地表をそろえる</button><button id="alt">標高でそろえる</button><button id="connect" hidden>青い層を結ぶ</button></div></div><svg id="columns" viewBox="0 0 600 280" aria-label="各地点の柱状図"></svg><p class="note" id="colHint"></p></section></div></div><details class="note"><summary>観察のしかた</summary><p>地点を掘ると柱状図が表示されます。「答えを3Dで見る」で、地点間をつなぐ4色の地層を表示します。「真横から見る」で層の傾きを観察できます。</p><p>地形・地層は模式モデルです。高さ方向を強調しています。</p></details></main><script>
+</style></head><body><main><header><div><h1>地層ボーリング 3D</h1><p class="sub">柱状図と3Dで地層のつながりを観察しよう。</p></div><div class="toolbar"><label for="level">地形</label><select id="level"><option value="long-flat">細長い平らな土地</option><option value="long">細長い丘と谷</option><option value="flat">平らな地表</option><option value="terrain">山と谷</option></select><label for="structure">地層</label><select id="structure"><option value="simple">簡単な地層</option><option value="complex">複雑な地層</option><option value="exam">入試向け（火山灰と砂岩）</option></select><button id="next">次の地層</button></div></header><p id="guidance" aria-live="polite"></p><div class="layout"><section class="panel"><div class="scene-heading"><h2 id="modelTitle">調査地図</h2><button id="check" class="primary" type="button" aria-pressed="false" aria-controls="scene">答えを3Dで見る</button></div><div class="views"><button id="map" class="on">真上から（地図）</button><button id="three">3Dで見る</button></div><svg id="scene" viewBox="0 0 560 390" aria-label="地形と地層のモデル"></svg><div class="toolbar" style="margin-top:7px"><button id="rotate" disabled>90°回転</button><button id="resetView" disabled>視点を戻す</button><button id="sideView" disabled>真横から見る</button></div><div class="legend" id="legend"></div><p id="hint" class="note"></p></section><div class="observations"><section class="panel side"><h2>地図の地点をボーリング</h2><p class="sub">地図上の地点か、下のボタンをタップ。</p><div class="sites" id="sites"></div><div id="count" class="status"></div><div class="feedback" id="feedback" aria-live="polite">地点を選ぶと柱状図を表示します。</div></section><section class="panel wide"><div class="toolbar" style="justify-content:space-between"><div><h2>ボーリング柱状図</h2></div><div class="toolbar coltabs"><button id="depth" class="on">地表をそろえる</button><button id="alt">標高でそろえる</button><button id="connect" hidden>青い層を結ぶ</button></div></div><svg id="columns" viewBox="0 0 600 280" aria-label="各地点の柱状図"></svg><p class="note" id="colHint"></p></section></div></div><details class="note"><summary>観察のしかた</summary><p>地点を掘ると柱状図が表示されます。「答えを3Dで見る」で、地点間をつなぐ4色の地層を表示します。「真横から見る」で層の傾きを観察できます。</p><p>地形・地層は模式モデルです。高さ方向を強調しています。</p></details></main><script>
 'use strict';const $=id=>document.getElementById(id), C=['#e34b4b','#317cce','#f4ce3e','#8955b6'], L=['赤','青','黄','紫']; const D=[['北西',-1,-1,'↖'],['北',0,-1,'↑'],['北東',1,-1,'↗'],['西',-1,0,'←'],['水平',0,0,'―'],['東',1,0,'→'],['南西',-1,1,'↙'],['南',0,1,'↓'],['南東',1,1,'↘']];const terrainSites=[{n:'A',x:-.76,y:-.68},{n:'B',x:.65,y:-.62},{n:'C',x:-.75,y:.66},{n:'D',x:.73,y:.72},{n:'E',x:.04,y:-.13},{n:'X',x:.38,y:.28}];const flatSites=[{n:'A',x:-.72,y:-.72},{n:'B',x:.72,y:-.72},{n:'C',x:-.72,y:.72},{n:'D',x:.72,y:.72},{n:'X',x:0,y:0}]; const longSites=[
   {n:'A',x:-.86,y:.24},{n:'B',x:-.43,y:.24},{n:'C',x:0,y:.24},
   {n:'D',x:.43,y:.24},{n:'E',x:.86,y:.24}
 ];
+const examSites = [-5/6,-.5,0,.5,5/6].map((x,i)=>({n:'ABCDX'[i],x,y:.24}));
+const sandstoneEnd = .25;
+const examRocks = ['泥岩','凝灰岩（火山灰の鍵層）','砂岩','れき岩'];
+let EXAM = false;
 const BOTTOM=20;let LONG=false,HARD=false,COMPLEX=false,fold=null,S,N,GRID,connected=false,selected="",drag=null,gesture=null,drawFrame=0;let serial=0,ans,dx,dy,terrain=[],known=new Set(),revealed=false,aligned=false,mode='map',az=0,el=90,raf=0;let previous='', keyHeight=58;
 const lastDirectionKey=()=> 'chisou-boring-last-direction-'+$('level').value;
 function recentDirection(){
@@ -61,17 +65,27 @@ function rememberDirection(direction){
 }
  const R=n=>Math.round(n*10)/10, F=n=>Number(n.toFixed(2)), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function generate(){
-  const level=$('level').value;
+  EXAM = $('structure').value === 'exam';
+  const level = EXAM ? 'long' : $('level').value;
+  $('level').disabled = EXAM;
+  $('next').textContent = EXAM ? 'もう一度調査' : '次の地層';
   COMPLEX=$('structure').value==='complex';
   LONG=level==='long'||level==='long-flat';
   HARD=level==='long'||level==='terrain';
-  S=LONG?longSites:HARD?terrainSites:flatSites;
+  S=EXAM?examSites:LONG?longSites:HARD?terrainSites:flatSites;
   N=LONG?24:COMPLEX||HARD?18:8;
   GRID=Array.from({length:N+1},(_,i)=>-1+2*i/N);
   connected=false;
   selected='';
   clearGesture();
-  serial++;const last=previous||recentDirection();
+  serial++;
+  if (EXAM) {
+    ans = D.find(direction => direction[0] === '水平');
+    keyHeight = 60;
+    dx = dy = 0;
+    terrain = GRID.map(() => GRID.map(x => 84 + 12*x + 6*(1-Math.abs(x))));
+  } else {
+  const last=previous||recentDirection();
   const choices=(LONG?D.filter(v=>v[2]===0):HARD?D:D.filter(v=>!v[1]||!v[2])).filter(v=>v[0]!==last);
   ans=choices[Math.floor(Math.random()*choices.length)];
   previous=ans[0];
@@ -102,20 +116,27 @@ function generate(){
   }else{
   const v=4+Math.floor(Math.random()*5);dx=-ans[1]*v;dy=-ans[2]*v;let flip=Math.random()<.5?-1:1, phase=Math.random()*2*Math.PI;terrain=GRID.map(y=>GRID.map(x=>HARD?88+9*Math.sin((x*flip+.35*y)*2.8+phase)+5.5*Math.cos(y*4.3-phase*.5)+8*Math.exp(-((x+.55)**2+(y-.38)**2)*5)-6*Math.exp(-((x-.4)**2+(y+.12)**2)*12):82));terrain=terrain.map((row,j)=>row.map((z,i)=>Math.max(z,key(GRID[i],GRID[j])+4)));
   }
+  }
   known=new Set();revealed=false;aligned=false;mode='map';az=0;el=90;cancelAnimationFrame(raf);$('feedback').textContent='地点を選ぶと柱状図を表示します。';render()}
 function ground(x,y){let u=clamp((x+1)*N/2,0,N),v=clamp((y+1)*N/2,0,N),i=Math.min(N-1,Math.floor(u)),j=Math.min(N-1,Math.floor(v)),a=u-i,b=v-j,z=terrain[j][i],p=terrain[j][i+1],q=terrain[j+1][i],r=terrain[j+1][i+1];return a+b<=1?z+(p-z)*a+(q-z)*b:r+(q-r)*(1-a)+(p-r)*(1-b)}
 function key(x,y){
   if(!COMPLEX)return keyHeight+dx*x+dy*y;
   const phase=fold.frequency*x+fold.across*y+fold.phase;
   return 56+fold.amplitude*Math.sin(phase)+2*Math.sin(2*phase+.8);
-}function bounds(x,y){let k=key(x,y);return [ground(x,y),k,k-7,k-15,BOTTOM]}function data(s){let b=bounds(s.x,s.y);return {...s,b,h:b[0],k:b[1],d:b[0]-b[1]}}function P(x,y,z){let a=az*Math.PI/180,b=el*Math.PI/180;if(LONG){
+}function bounds(x,y){const k=key(x,y);
+  if (EXAM) {
+    const ashBase = k - 3;
+    const thickness = 12 * Math.max(0, sandstoneEnd - x);
+    return [ground(x,y),k,ashBase,ashBase-thickness,BOTTOM];
+  }
+  return [ground(x,y),k,k-7,k-15,BOTTOM];}function data(s){let b=bounds(s.x,s.y);return {...s,b,h:b[0],k:b[1],d:b[0]-b[1]}}function P(x,y,z){let a=az*Math.PI/180,b=el*Math.PI/180;if(LONG){
     const east=x*205,northSouth=y*52;
     return [280+east*Math.cos(a)-northSouth*Math.sin(a),177+(east*Math.sin(a)+northSouth*Math.cos(a))*Math.sin(b)*.80-(z-65)*2.2*Math.cos(b)];
   }
   return [280+(x*Math.cos(a)-y*Math.sin(a))*157,177+(x*Math.sin(a)+y*Math.cos(a))*128*Math.sin(b)-(z-65)*2.2*Math.cos(b)]}function line(a,b,attrs=''){return `<line x1="${F(a[0])}" y1="${F(a[1])}" x2="${F(b[0])}" y2="${F(b[1])}" ${attrs}/>`}function poly(ps,attrs=''){return `<polygon points="${ps.map(p=>p.map(F).join(',')).join(' ')}" ${attrs}/>`}function txt(x,y,t,attrs=''){return `<text x="${F(x)}" y="${F(y)}" text-anchor="middle" fill="#25424b" ${attrs}>${t}</text>`}const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];function rectPlane(z,attrs){return poly(corners.map(([x,y])=>P(x,y,z(x,y))),attrs)}
 function triangles(){let list=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){let a=[GRID[i],GRID[j],terrain[j][i]],b=[GRID[i+1],GRID[j],terrain[j][i+1]],c=[GRID[i],GRID[j+1],terrain[j+1][i]],d=[GRID[i+1],GRID[j+1],terrain[j+1][i+1]];list.push([a,b,c],[d,c,b])}return list}function tint(z){let f=clamp((z-68)/39,0,1);return `rgb(${Math.round(112+f*95)},${Math.round(155+f*47)},${Math.round(104+f*48)})`}
 function surface(opacity){let ts=triangles(),a=az*Math.PI/180;ts.sort((u,v)=>u.reduce((s,p)=>s+p[0]*Math.sin(a)+p[1]*Math.cos(a),0)-v.reduce((s,p)=>s+p[0]*Math.sin(a)+p[1]*Math.cos(a),0));let out='';if(!HARD)return rectPlane(ground,`fill="#b8ce9e" fill-opacity="${opacity}" stroke="#789364" stroke-width="1.4"`);for(let t of ts){let z=t.reduce((s,p)=>s+p[2],0)/3;out+=poly(t.map(p=>P(...p)),`fill="${tint(z)}" stroke="${tint(z)}" stroke-width=".6" opacity="${opacity}"`)}for(let z=70;z<=110;z+=5)for(const t of ts){let q=[];for(let i=0;i<3;i++){let p=t[i],r=t[(i+1)%3];if((p[2]<z&&r[2]>=z)||(r[2]<z&&p[2]>=z)){let f=(z-p[2])/(r[2]-p[2]);q.push(P(p[0]+f*(r[0]-p[0]),p[1]+f*(r[1]-p[1]),z))}}if(q.length===2)out+=line(q[0],q[1],`stroke="#526d4e" stroke-opacity="${opacity*.65}" stroke-width="${z%10===0?1.2:.65}"`)}return out}
-function walls(){let out='',a=az*Math.PI/180;for(let i=0;i<4;i++){let u=corners[i],v=corners[(i+1)%4];if((u[0]+v[0])*Math.sin(a)+(u[1]+v[1])*Math.cos(a)<.0001)continue;for(let j=0;j<N;j++){let x=u[0]+(v[0]-u[0])*j/N,y=u[1]+(v[1]-u[1])*j/N,X=u[0]+(v[0]-u[0])*(j+1)/N,Y=u[1]+(v[1]-u[1])*(j+1)/N,b=bounds(x,y),c=bounds(X,Y);for(let k=0;k<4;k++)out+=poly([P(x,y,b[k]),P(X,Y,c[k]),P(X,Y,c[k+1]),P(x,y,b[k+1])],`fill="${C[k]}" fill-opacity=".36" stroke="none"`);for(let k=0;k<5;k++)out+=line(P(x,y,b[k]),P(X,Y,c[k]),'stroke="#566069" stroke-width=".7" stroke-opacity=".32"')}}return out}
+function walls(){let out='',a=az*Math.PI/180;for(let i=0;i<4;i++){let u=corners[i],v=corners[(i+1)%4];if((u[0]+v[0])*Math.sin(a)+(u[1]+v[1])*Math.cos(a)<.0001)continue;for(let j=0;j<N;j++){let x=u[0]+(v[0]-u[0])*j/N,y=u[1]+(v[1]-u[1])*j/N,X=u[0]+(v[0]-u[0])*(j+1)/N,Y=u[1]+(v[1]-u[1])*(j+1)/N,b=bounds(x,y),c=bounds(X,Y);for(let k=0;k<4;k++)if(b[k]>b[k+1]||c[k]>c[k+1])out+=poly([P(x,y,b[k]),P(X,Y,c[k]),P(X,Y,c[k+1]),P(x,y,b[k+1])],`fill="${C[k]}" fill-opacity=".36" stroke="none"`);for(let k=0;k<5;k++)out+=line(P(x,y,b[k]),P(X,Y,c[k]),'stroke="#566069" stroke-width=".7" stroke-opacity=".32"')}}return out}
 function foldedLayer(offset, fill, opacity){
   const projectLayer=(x,y)=>P(x,y,key(x,y)-offset);
   let mesh='';
@@ -136,6 +157,13 @@ function foldedLayer(offset, fill, opacity){
 }
 function solutionLayers(){
   let out='<g data-solution="connected">';
+  if (EXAM) {
+    const sandstoneTop = [[-1,-1],[sandstoneEnd,-1],[sandstoneEnd,1],[-1,1]];
+    out += poly(sandstoneTop.map(([x,y]) => P(x,y,key(x,y)-3)),
+      'fill="#f4ce3e" fill-opacity=".55" stroke="#927b21"');
+    out += rectPlane(key,'fill="#317cce" fill-opacity=".48" stroke="#295f98"');
+    return out + walls() + surface(.12) + '</g>';
+  }
   const boundaries=[[15,3],[7,2],[0,1]];
   for(const [offset,color] of boundaries){
     const fill=C[color];
@@ -158,6 +186,7 @@ for(const y of [-1,1]){
 }
 }
 {let a=az*Math.PI/180;let ss=S.slice().sort((u,v)=>(u.x-v.x)*Math.sin(a)+(u.y-v.y)*Math.cos(a));for(const s of ss){if(!revealed&&!known.has(s.n))continue;let b=bounds(s.x,s.y);for(let i=0;i<4;i++){
+  if(b[i]===b[i+1])continue;
   const p=P(s.x,s.y,b[i]),q=P(s.x,s.y,b[i+1]);
   const outlineWidth=revealed?8:12;
   const coreWidth=revealed?6:9;
@@ -166,13 +195,16 @@ for(const y of [-1,1]){
 }let p=P(s.x,s.y,b[1]);out+=`<circle cx="${F(p[0])}" cy="${F(p[1])}" r="3.7" fill="#fff" stroke="#135eac" stroke-width="1.5"/>`}}}
 for(const s of S){let p=data(s),[x,y]=P(p.x,p.y,p.h),isX=s.n==='X',open=known.has(s.n)||(revealed&&isX);out+=`<g ${!isX?`data-site="${s.n}" tabindex="0" role="button" aria-label="${s.n}地点をボーリング"`:''}><circle cx="${F(x)}" cy="${F(y)}" r="${flat?20:11}" fill="${isX?'#fff2bb':open?'#176b73':'#fff'}" stroke="${selected===s.n?'#a45218':isX?'#b08a25':'#41685a'}" stroke-width="${selected===s.n?3:1.6}" ${isX?'stroke-dasharray="3 2"':''}/>`+txt(x,y+4,s.n,`font-size="${flat?15:12}" font-weight="bold" ${open&&!isX?'style="fill:white"':''}`)+'</g>';if(flat){let label=isX?(revealed?`深さ ${R(p.d)}m`:'観察地点'):open?`深さ ${R(p.d)}m`:'未調査';out+=txt(x,y+29,label,'font-size="12" font-weight="600" style="paint-order:stroke;stroke:#eef4f6;stroke-width:3px"');if(HARD)out+=txt(x,y+43,`標高 ${R(p.h)}m`,'font-size="11" style="paint-order:stroke;stroke:#eef4f6;stroke-width:3px"')}else if(HARD&&!revealed)out+=txt(x,y-15,`${R(p.h)}m`,'font-size="11" style="paint-order:stroke;stroke:#eef4f6;stroke-width:3px"')}
 for(const [n,x,y] of [['北',0,-1.15],['東',1.15,0],['南',0,1.15],['西',-1.15,0]]){if(LONG&&el===0&&az%180===0&&x===0)continue;const spread=LONG?(flat&&x===0?2.05:1):flat?1:1.17;let [X,Y]=P(x*spread,y*spread,82);out+=txt(X,Y+4,n,'font-size="15" font-weight="bold" style="paint-order:stroke;stroke:#eef4f6;stroke-width:4px"')}if(flat&&HARD)out+=txt(280,376,'等高線：5m間隔　色の明るい所ほど標高が高い','font-size="11"');else if(revealed)out+=txt(280,376,COMPLEX?'場所によって地層の高さが変わる':ans[0]==='水平'?'青い地層は水平':`青い地層は${ans[0]}へ低くなる`,'font-size="14" font-weight="bold"');else if(!flat)out+=txt(280,376,'地下は未確認。採取した柱状図だけを表示。','font-size="11"');$('scene').innerHTML=out}
-function columns(){let out='', y=aligned?v=>35+(115-v)*2.25:v=>35+v*2.35;let ticks=aligned?[110,100,90,80,70,60,50,40,30,20]:[0,10,20,30,40,50,60,70,80,90,100];out+=txt(34,17,aligned?'標高(m)':'深さ(m)','font-size="11"');for(const t of ticks)out+=txt(31,y(t)+4,t,'font-size="11"')+line([45,y(t)],[590,y(t)],'stroke="#dce4e8" stroke-dasharray="3 3"');const marks=[];for(const [i,s] of S.entries()){let p=data(s),x=82+i*(HARD?88:110),Y=z=>aligned?y(z):y(p.h-z),open=known.has(s.n)||revealed;out+=txt(x,20,s.n,'font-size="14" font-weight="bold"');if(open){marks.push([x,Y(p.k)]);if(selected===s.n)out+=`<rect x="${x-22}" y="25" width="44" height="235" rx="5" fill="#f0dfc2"/>`;for(let k=0;k<4;k++)out+=`<rect x="${x-17}" y="${F(Y(p.b[k]))}" width="34" height="${F(Y(p.b[k+1])-Y(p.b[k]))}" fill="${C[k]}" fill-opacity="${revealed?.58:1}" stroke="#697783" stroke-width=".8"/>`;out+=txt(x+21,Y(p.k)+3,`${R(aligned?p.k:p.d)}m`,'font-size="10.5" style="text-anchor:start;fill:#135eac;font-weight:bold"');if(aligned)out+=txt(x+21,Y(p.h)-3,`${R(p.h)}m`,'font-size="9.5" style="text-anchor:start"')}else{out+=`<rect x="${x-17}" y="${F(Y(p.h))}" width="34" height="${F(Y(BOTTOM)-Y(p.h))}" fill="#f1f4f5" stroke="#9eb0b9" stroke-dasharray="4 3"/>`+txt(x,Y(p.h)+24,'?','font-size="16"')}}if(connected&&revealed&&aligned&&marks.length>1)out+=`<polyline points="${marks.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#173e6e" stroke-width="2.5" stroke-dasharray="5 3"/>`;$('columns').innerHTML=out;$('colHint').textContent=aligned?'青い層の上端の標高を比較します。標高＝地表の標高−深さ。':'青い層の上端までの深さを表示しています。'+(HARD?' 地表の標高が違うので、深さだけでは地層の傾きは分かりません。':' 地表の高さが同じなので、深さを比べられます。');$('depth').classList.toggle('on',!aligned);$('alt').classList.toggle('on',aligned)}
-function ui(){$('modelTitle').textContent=revealed?'答え合わせ':mode==='map'?'調査地図':'採取した柱状試料';$('map').classList.toggle('on',mode==='map');$('three').classList.toggle('on',mode==='three');$('scene').classList.toggle('drag',mode==='three');$('rotate').disabled=mode!=='three';$('sideView').disabled=mode!=='three';$('sideView').textContent=LONG?'長い側面を真横から見る':'真横から見る';$('hint').textContent=mode==='map'?'地点をタップして試料を採取。'+(LONG?'':'X地点は最後に答え合わせ。'):'指またはマウスでドラッグして回転。'+(revealed?'白い点は各地点の青い層の上端。薄い青の面が、それらをつないでいます。':'調査した試料の立体的な位置を見よう。');$('sites').innerHTML=S.filter(s=>s.n!=='X').map(s=>`<button class="${known.has(s.n)?'on':''}" data-bore="${s.n}" ${selected===s.n?'aria-current="true"':''}>${s.n}${known.has(s.n)?' ✓':' 掘る'}</button>`).join('');$('count').textContent=`${known.size} / ${S.filter(site=>site.n!=='X').length} 地点を調査済み`;$('check').textContent=revealed?'答えを隠す':'答えを3Dで見る';
+function columns(){let out='', y=aligned?v=>35+(115-v)*2.25:v=>35+v*2.35;let ticks=aligned?[110,100,90,80,70,60,50,40,30,20]:[0,10,20,30,40,50,60,70,80,90,100];out+=txt(34,17,aligned?'標高(m)':'深さ(m)','font-size="11"');for(const t of ticks)out+=txt(31,y(t)+4,t,'font-size="11"')+line([45,y(t)],[590,y(t)],'stroke="#dce4e8" stroke-dasharray="3 3"');const marks=[];for(const [i,s] of S.entries()){let p=data(s),x=82+i*(HARD?88:110),Y=z=>aligned?y(z):y(p.h-z),open=known.has(s.n)||revealed;out+=txt(x,20,s.n,'font-size="14" font-weight="bold"');if(open){marks.push([x,Y(p.k)]);if(selected===s.n)out+=`<rect x="${x-22}" y="25" width="44" height="235" rx="5" fill="#f0dfc2"/>`;for(let k=0;k<4;k++)if(p.b[k]>p.b[k+1])out+=`<rect x="${x-17}" y="${F(Y(p.b[k]))}" width="34" height="${F(Y(p.b[k+1])-Y(p.b[k]))}" fill="${C[k]}" fill-opacity="${revealed?.58:1}" stroke="#697783" stroke-width=".8"/>`;out+=txt(x+21,Y(p.k)+3,`${R(aligned?p.k:p.d)}m`,'font-size="10.5" style="text-anchor:start;fill:#135eac;font-weight:bold"');if(aligned)out+=txt(x+21,Y(p.h)-3,`${R(p.h)}m`,'font-size="9.5" style="text-anchor:start"')}else{out+=`<rect x="${x-17}" y="${F(Y(p.h))}" width="34" height="${F(Y(BOTTOM)-Y(p.h))}" fill="#f1f4f5" stroke="#9eb0b9" stroke-dasharray="4 3"/>`+txt(x,Y(p.h)+24,'?','font-size="16"')}}if(connected&&revealed&&aligned&&marks.length>1)out+=`<polyline points="${marks.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#173e6e" stroke-width="2.5" stroke-dasharray="5 3"/>`;$('columns').innerHTML=out;$('colHint').textContent=aligned?'青い層の上端の標高を比較します。標高＝地表の標高−深さ。':'青い層の上端までの深さを表示しています。'+(HARD?' 地表の標高が違うので、深さだけでは地層の傾きは分かりません。':' 地表の高さが同じなので、深さを比べられます。');$('depth').classList.toggle('on',!aligned);$('alt').classList.toggle('on',aligned)}
+function ui(){$('modelTitle').textContent=revealed?'答え合わせ':mode==='map'?'調査地図':'採取した柱状試料';$('map').classList.toggle('on',mode==='map');$('three').classList.toggle('on',mode==='three');$('scene').classList.toggle('drag',mode==='three');$('rotate').disabled=mode!=='three';$('sideView').disabled=mode!=='three';$('sideView').textContent=LONG?'長い側面を真横から見る':'真横から見る';$('hint').textContent=mode==='map'?'地点をタップして試料を採取。'+(LONG&&!EXAM?'':'X地点は最後に答え合わせ。'):'指またはマウスでドラッグして回転。'+(revealed?'白い点は各地点の青い層の上端。薄い青の面が、それらをつないでいます。':'調査した試料の立体的な位置を見よう。');$('sites').innerHTML=S.filter(s=>s.n!=='X').map(s=>`<button class="${known.has(s.n)?'on':''}" data-bore="${s.n}" ${selected===s.n?'aria-current="true"':''}>${s.n}${known.has(s.n)?' ✓':' 掘る'}</button>`).join('');$('count').textContent=`${known.size} / ${S.filter(site=>site.n!=='X').length} 地点を調査済み`;$('check').textContent=revealed?'答えを隠す':'答えを3Dで見る';
 $('check').setAttribute('aria-pressed',String(revealed));
 $('connect').hidden=!revealed;
 $('connect').classList.toggle('on',connected);
 $('resetView').disabled=mode!=='three';
-$('guidance').textContent=revealed?(COMPLEX?'答え　地層が持ち上がる場所と沈む場所を見比べよう。':ans[0]==='水平'?'答え　青い層は水平です。':'答え　青い層は'+ans[0]+'に向かって低くなります。'):'地点を掘って、柱状図と地層のつながりを観察しよう。';$('legend').innerHTML=C.map((c,i)=>`<span><i class="swatch" style="background:${c}"></i>${L[i]}${i===1?'（目印）':''}</span>`).join('')}
+$('guidance').textContent=EXAM?(revealed
+  ?'砂岩はCとDの間で消え、Xにはありません。凝灰岩の上端は標高60 m。Xの地表は95 mなので、深さは95 − 60 ＝ 35 mです。'
+  :'青い凝灰岩は同じ噴火でできた水平な鍵層です。A〜Dを掘り、① 黄色の砂岩はどの地点の間で消えるか、② Xで凝灰岩の上端まで何m掘るかを考えよう。'
+  ):revealed?(COMPLEX?'答え　地層が持ち上がる場所と沈む場所を見比べよう。':ans[0]==='水平'?'答え　青い層は水平です。':'答え　青い層は'+ans[0]+'に向かって低くなります。'):'地点を掘って、柱状図と地層のつながりを観察しよう。';$('legend').innerHTML=C.map((c,i)=>`<span><i class="swatch" style="background:${c}"></i>${EXAM?examRocks[i]:L[i]+(i===1?'（目印）':'')}</span>`).join('')}
 function render(){ui();scene();columns()}
 function drill(n){if(!S.some(s=>s.n===n)||n==='X')return;selected=n;known.add(n);render();$('sites').querySelector('[data-bore="'+n+'"]')?.focus({preventScroll:true});if(!revealed)$('feedback').textContent=n+'地点の柱状図を表示しました。';}
 function switchMode(m){clearGesture();cancelAnimationFrame(raf);mode=m;ui();let a0=az,b0=el,a1=m==='map'?Math.round(az/360)*360:LONG?18:COMPLEX?25:revealed&&ans[0]!=='水平'?-Math.atan2(ans[2],ans[1])*180/Math.PI+12:30,b1=m==='map'?90:32,start=performance.now();function tick(t){let f=Math.min(1,(t-start)/290),s=f*f*(3-2*f);az=a0+(a1-a0)*s;el=b0+(b1-b0)*s;scene();if(f<1)raf=requestAnimationFrame(tick)}raf=requestAnimationFrame(tick)}
