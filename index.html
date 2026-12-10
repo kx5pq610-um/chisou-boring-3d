@@ -66,14 +66,13 @@ function rememberDirection(direction){
  const R=n=>Math.round(n*10)/10, F=n=>Number(n.toFixed(2)), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function generate(){
   EXAM = $('structure').value === 'exam';
-  const level = EXAM ? 'long' : $('level').value;
-  $('level').disabled = EXAM;
-  $('next').textContent = EXAM ? 'もう一度調査' : '次の地層';
+  const level = $('level').value;
+  $('next').textContent = EXAM ? '新しい調査' : '次の地層';
   COMPLEX=$('structure').value==='complex';
   LONG=level==='long'||level==='long-flat';
   HARD=level==='long'||level==='terrain';
   S=EXAM?examSites:LONG?longSites:HARD?terrainSites:flatSites;
-  N=LONG?24:COMPLEX||HARD?18:8;
+  N=LONG||EXAM?24:COMPLEX||HARD?18:8;
   GRID=Array.from({length:N+1},(_,i)=>-1+2*i/N);
   connected=false;
   selected='';
@@ -83,26 +82,26 @@ function generate(){
     ans = D.find(direction => direction[0] === '水平');
     keyHeight = 60;
     dx = dy = 0;
-    terrain = GRID.map(() => GRID.map(x => 84 + 12*x + 6*(1-Math.abs(x))));
   } else {
-  const last=previous||recentDirection();
-  const choices=(LONG?D.filter(v=>v[2]===0):HARD?D:D.filter(v=>!v[1]||!v[2])).filter(v=>v[0]!==last);
-  ans=choices[Math.floor(Math.random()*choices.length)];
-  previous=ans[0];
-  rememberDirection(previous);
-  keyHeight=54+Math.floor(Math.random()*9);
-  if(COMPLEX){
-    fold={
-      amplitude:8+Math.random()*4,
-      frequency:3.8+Math.random()*1.2,
-      phase:Math.random()*2*Math.PI,
-      across:LONG?0:(Math.random()-.5)*1.8
-    };
+    const last=previous||recentDirection();
+    const choices=(LONG?D.filter(v=>v[2]===0):HARD?D:D.filter(v=>!v[1]||!v[2])).filter(v=>v[0]!==last);
+    ans=choices[Math.floor(Math.random()*choices.length)];
+    previous=ans[0];
+    rememberDirection(previous);
+    keyHeight=54+Math.floor(Math.random()*9);
+    if(COMPLEX){
+      fold={
+        amplitude:8+Math.random()*4,
+        frequency:3.8+Math.random()*1.2,
+        phase:Math.random()*2*Math.PI,
+        across:LONG?0:(Math.random()-.5)*1.8
+      };
+    }
   }
 
   if(LONG){
     dy=0;
-    dx=-ans[1]*(6+Math.random()*5);
+    dx=EXAM?0:-ans[1]*(6+Math.random()*5);
     const hillShift=(Math.random()-.5)*.22;
     const easternHeight=9+Math.random()*8;
     terrain=GRID.map(y=>GRID.map(x=>{
@@ -114,8 +113,7 @@ function generate(){
       return Math.max(elevation,key(x,y)+4);
     }));
   }else{
-  const v=4+Math.floor(Math.random()*5);dx=-ans[1]*v;dy=-ans[2]*v;let flip=Math.random()<.5?-1:1, phase=Math.random()*2*Math.PI;terrain=GRID.map(y=>GRID.map(x=>HARD?88+9*Math.sin((x*flip+.35*y)*2.8+phase)+5.5*Math.cos(y*4.3-phase*.5)+8*Math.exp(-((x+.55)**2+(y-.38)**2)*5)-6*Math.exp(-((x-.4)**2+(y+.12)**2)*12):82));terrain=terrain.map((row,j)=>row.map((z,i)=>Math.max(z,key(GRID[i],GRID[j])+4)));
-  }
+  const v=EXAM?0:4+Math.floor(Math.random()*5);dx=-ans[1]*v;dy=-ans[2]*v;let flip=Math.random()<.5?-1:1, phase=Math.random()*2*Math.PI;terrain=GRID.map(y=>GRID.map(x=>HARD?88+9*Math.sin((x*flip+.35*y)*2.8+phase)+5.5*Math.cos(y*4.3-phase*.5)+8*Math.exp(-((x+.55)**2+(y-.38)**2)*5)-6*Math.exp(-((x-.4)**2+(y+.12)**2)*12):82));terrain=terrain.map((row,j)=>row.map((z,i)=>Math.max(z,key(GRID[i],GRID[j])+4)));
   }
   known=new Set();revealed=false;aligned=false;mode='map';az=0;el=90;cancelAnimationFrame(raf);$('feedback').textContent='地点を選ぶと柱状図を表示します。';render()}
 function ground(x,y){let u=clamp((x+1)*N/2,0,N),v=clamp((y+1)*N/2,0,N),i=Math.min(N-1,Math.floor(u)),j=Math.min(N-1,Math.floor(v)),a=u-i,b=v-j,z=terrain[j][i],p=terrain[j][i+1],q=terrain[j+1][i],r=terrain[j+1][i+1];return a+b<=1?z+(p-z)*a+(q-z)*b:r+(q-r)*(1-a)+(p-r)*(1-b)}
@@ -196,13 +194,17 @@ for(const y of [-1,1]){
 for(const s of S){let p=data(s),[x,y]=P(p.x,p.y,p.h),isX=s.n==='X',open=known.has(s.n)||(revealed&&isX);out+=`<g ${!isX?`data-site="${s.n}" tabindex="0" role="button" aria-label="${s.n}地点をボーリング"`:''}><circle cx="${F(x)}" cy="${F(y)}" r="${flat?20:11}" fill="${isX?'#fff2bb':open?'#176b73':'#fff'}" stroke="${selected===s.n?'#a45218':isX?'#b08a25':'#41685a'}" stroke-width="${selected===s.n?3:1.6}" ${isX?'stroke-dasharray="3 2"':''}/>`+txt(x,y+4,s.n,`font-size="${flat?15:12}" font-weight="bold" ${open&&!isX?'style="fill:white"':''}`)+'</g>';if(flat){let label=isX?(revealed?`深さ ${R(p.d)}m`:'観察地点'):open?`深さ ${R(p.d)}m`:'未調査';out+=txt(x,y+29,label,'font-size="12" font-weight="600" style="paint-order:stroke;stroke:#eef4f6;stroke-width:3px"');if(HARD)out+=txt(x,y+43,`標高 ${R(p.h)}m`,'font-size="11" style="paint-order:stroke;stroke:#eef4f6;stroke-width:3px"')}else if(HARD&&!revealed)out+=txt(x,y-15,`${R(p.h)}m`,'font-size="11" style="paint-order:stroke;stroke:#eef4f6;stroke-width:3px"')}
 for(const [n,x,y] of [['北',0,-1.15],['東',1.15,0],['南',0,1.15],['西',-1.15,0]]){if(LONG&&el===0&&az%180===0&&x===0)continue;const spread=LONG?(flat&&x===0?2.05:1):flat?1:1.17;let [X,Y]=P(x*spread,y*spread,82);out+=txt(X,Y+4,n,'font-size="15" font-weight="bold" style="paint-order:stroke;stroke:#eef4f6;stroke-width:4px"')}if(flat&&HARD)out+=txt(280,376,'等高線：5m間隔　色の明るい所ほど標高が高い','font-size="11"');else if(revealed)out+=txt(280,376,COMPLEX?'場所によって地層の高さが変わる':ans[0]==='水平'?'青い地層は水平':`青い地層は${ans[0]}へ低くなる`,'font-size="14" font-weight="bold"');else if(!flat)out+=txt(280,376,'地下は未確認。採取した柱状図だけを表示。','font-size="11"');$('scene').innerHTML=out}
 function columns(){let out='', y=aligned?v=>35+(115-v)*2.25:v=>35+v*2.35;let ticks=aligned?[110,100,90,80,70,60,50,40,30,20]:[0,10,20,30,40,50,60,70,80,90,100];out+=txt(34,17,aligned?'標高(m)':'深さ(m)','font-size="11"');for(const t of ticks)out+=txt(31,y(t)+4,t,'font-size="11"')+line([45,y(t)],[590,y(t)],'stroke="#dce4e8" stroke-dasharray="3 3"');const marks=[];for(const [i,s] of S.entries()){let p=data(s),x=82+i*(HARD?88:110),Y=z=>aligned?y(z):y(p.h-z),open=known.has(s.n)||revealed;out+=txt(x,20,s.n,'font-size="14" font-weight="bold"');if(open){marks.push([x,Y(p.k)]);if(selected===s.n)out+=`<rect x="${x-22}" y="25" width="44" height="235" rx="5" fill="#f0dfc2"/>`;for(let k=0;k<4;k++)if(p.b[k]>p.b[k+1])out+=`<rect x="${x-17}" y="${F(Y(p.b[k]))}" width="34" height="${F(Y(p.b[k+1])-Y(p.b[k]))}" fill="${C[k]}" fill-opacity="${revealed?.58:1}" stroke="#697783" stroke-width=".8"/>`;out+=txt(x+21,Y(p.k)+3,`${R(aligned?p.k:p.d)}m`,'font-size="10.5" style="text-anchor:start;fill:#135eac;font-weight:bold"');if(aligned)out+=txt(x+21,Y(p.h)-3,`${R(p.h)}m`,'font-size="9.5" style="text-anchor:start"')}else{out+=`<rect x="${x-17}" y="${F(Y(p.h))}" width="34" height="${F(Y(BOTTOM)-Y(p.h))}" fill="#f1f4f5" stroke="#9eb0b9" stroke-dasharray="4 3"/>`+txt(x,Y(p.h)+24,'?','font-size="16"')}}if(connected&&revealed&&aligned&&marks.length>1)out+=`<polyline points="${marks.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#173e6e" stroke-width="2.5" stroke-dasharray="5 3"/>`;$('columns').innerHTML=out;$('colHint').textContent=aligned?'青い層の上端の標高を比較します。標高＝地表の標高−深さ。':'青い層の上端までの深さを表示しています。'+(HARD?' 地表の標高が違うので、深さだけでは地層の傾きは分かりません。':' 地表の高さが同じなので、深さを比べられます。');$('depth').classList.toggle('on',!aligned);$('alt').classList.toggle('on',aligned)}
+function examExplanation() {
+  const {h,k,d} = data(examSites.at(-1));
+  return `砂岩はCとDの間で消え、Xにはありません。凝灰岩の上端は標高${R(k)} m。Xで掘る深さは ${R(h)} − ${R(k)} ＝ ${R(d)} m です。`;
+}
 function ui(){$('modelTitle').textContent=revealed?'答え合わせ':mode==='map'?'調査地図':'採取した柱状試料';$('map').classList.toggle('on',mode==='map');$('three').classList.toggle('on',mode==='three');$('scene').classList.toggle('drag',mode==='three');$('rotate').disabled=mode!=='three';$('sideView').disabled=mode!=='three';$('sideView').textContent=LONG?'長い側面を真横から見る':'真横から見る';$('hint').textContent=mode==='map'?'地点をタップして試料を採取。'+(LONG&&!EXAM?'':'X地点は最後に答え合わせ。'):'指またはマウスでドラッグして回転。'+(revealed?'白い点は各地点の青い層の上端。薄い青の面が、それらをつないでいます。':'調査した試料の立体的な位置を見よう。');$('sites').innerHTML=S.filter(s=>s.n!=='X').map(s=>`<button class="${known.has(s.n)?'on':''}" data-bore="${s.n}" ${selected===s.n?'aria-current="true"':''}>${s.n}${known.has(s.n)?' ✓':' 掘る'}</button>`).join('');$('count').textContent=`${known.size} / ${S.filter(site=>site.n!=='X').length} 地点を調査済み`;$('check').textContent=revealed?'答えを隠す':'答えを3Dで見る';
 $('check').setAttribute('aria-pressed',String(revealed));
 $('connect').hidden=!revealed;
 $('connect').classList.toggle('on',connected);
 $('resetView').disabled=mode!=='three';
 $('guidance').textContent=EXAM?(revealed
-  ?'砂岩はCとDの間で消え、Xにはありません。凝灰岩の上端は標高60 m。Xの地表は95 mなので、深さは95 − 60 ＝ 35 mです。'
+  ?examExplanation()
   :'青い凝灰岩は同じ噴火でできた水平な鍵層です。A〜Dを掘り、① 黄色の砂岩はどの地点の間で消えるか、② Xで凝灰岩の上端まで何m掘るかを考えよう。'
   ):revealed?(COMPLEX?'答え　地層が持ち上がる場所と沈む場所を見比べよう。':ans[0]==='水平'?'答え　青い層は水平です。':'答え　青い層は'+ans[0]+'に向かって低くなります。'):'地点を掘って、柱状図と地層のつながりを観察しよう。';$('legend').innerHTML=C.map((c,i)=>`<span><i class="swatch" style="background:${c}"></i>${EXAM?examRocks[i]:L[i]+(i===1?'（目印）':'')}</span>`).join('')}
 function render(){ui();scene();columns()}
