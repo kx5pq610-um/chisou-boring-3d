@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地震の波の伝わり方 | 理科シミュレーション</title>
+<meta name="description" content="中学校理科の地震シミュレーション。P波・S波の広がりと観測点の揺れを比較します。">
+<style>
+:root{--bg:#f3f6fa;--panel:#fff;--ink:#182b40;--muted:#536a80;--line:#dce5ed;--p:#087caf;--s:#c64e0d;--navy:#15334b;--radius:15px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #55a9e9;outline-offset:3px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px clamp(14px,3vw,38px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1{margin:0;font-size:clamp(21px,2.5vw,32px);letter-spacing:.03em;line-height:1.2}header p{margin:5px 0 0;color:var(--muted);font-size:14px}.header-actions{display:flex;gap:8px}.outline{border:1px solid #c8d6e3;background:white;color:var(--ink);padding:9px 13px;border-radius:9px;font-weight:650;white-space:nowrap}
+main{max-width:1600px;margin:auto;padding:16px clamp(10px,2.5vw,30px) 22px}
+.controls{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:13px;box-shadow:0 3px 10px #203d5310;flex-wrap:wrap}
+button.primary{border:0;background:var(--navy);color:white;min-width:126px;padding:12px 18px;border-radius:10px;font-weight:750;font-size:17px}
+#reset{padding:11px 14px}
+.time-wrap{flex:1;min-width:190px;display:flex;align-items:center;gap:10px}.time-wrap>.sub{white-space:nowrap}.time-wrap input{min-width:100px;width:100%;accent-color:var(--navy);cursor:pointer}.clock{font-size:22px;font-weight:800;white-space:nowrap;color:var(--navy);min-width:85px}.clock small{font-size:13px;font-weight:600}
+.speed{display:flex;align-items:center;gap:4px;padding:3px;border:1px solid var(--line);border-radius:9px;background:#f3f6fa}.speed button{padding:7px 11px;border:0;background:transparent;border-radius:6px;color:var(--muted);font-weight:700}.speed button.active{background:white;color:var(--ink);box-shadow:0 1px 5px #203d5322}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,1fr);gap:13px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 3px 10px #203d530a;overflow:hidden}
+.panel-header{padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h2{font-size:19px;margin:0;letter-spacing:.025em}.sub{font-size:13px;color:var(--muted);margin:3px 0 0}
+.wave-legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 16px 9px}.wave-control{display:flex;gap:5px;align-items:center;cursor:pointer;font-weight:750;font-size:14px;white-space:nowrap}.wave-control input{width:17px;height:17px;margin:0;cursor:pointer}.wave-control.p{color:var(--p)}.wave-control.s{color:var(--s)}.wave-control.p input{accent-color:var(--p)}.wave-control.s input{accent-color:var(--s)}.wave-control small{font-size:13px;color:var(--muted);font-weight:550}
+.canvas-wrap{padding:0 10px 9px}canvas{display:block;width:100%;height:auto}#map{background:#f4f9fd;border:1px solid #c8dbea;border-radius:10px;aspect-ratio:740/468;touch-action:manipulation}
+.info{font-size:13px;color:var(--muted);padding:9px 16px 13px;line-height:1.65;border-top:1px solid var(--line)}.info strong{color:var(--ink)}
+aside{display:grid;gap:13px}.stations{padding:0 12px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.station{border:1px solid var(--line);background:#f8fafc;border-radius:10px;min-width:0;padding:10px 8px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:4px;transition:background .12s;border-width:2px}.station.selected{border-color:#284f70;background:#eff6fc}.st-top{display:flex;align-items:center;gap:7px}.st-letter{display:grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:#233c52;color:white;font-weight:850}.st-distance{font-size:14px;font-weight:750;white-space:nowrap}.st-state{font-size:13px;font-weight:750;color:#52687b;white-space:nowrap}.st-state.p{color:var(--p)}.st-state.s{color:var(--s)}.arrivals{padding:10px 14px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.metric{background:#f4f7fa;border-radius:9px;padding:10px 8px;min-width:0}.metric span{font-size:12px;font-weight:700;color:var(--muted);display:block;white-space:nowrap}.metric strong{font-size:clamp(17px,2vw,25px);display:block;white-space:nowrap;margin-top:3px}.metric.p strong{color:var(--p)}.metric.s strong{color:var(--s)}.metric small{font-size:12px}
+.graph-wrap{padding:0 10px 8px}#graph{aspect-ratio:520/181;border:1px solid var(--line);border-radius:9px;background:#fcfdff}
+.observation-note{padding:9px 14px 13px;color:var(--muted);font-size:13px;line-height:1.6}.observation-note b{color:var(--ink)}
+.rule{height:1px;background:var(--line)}.summary{padding:12px 14px;display:grid;gap:8px}.summary-line{display:flex;gap:9px;align-items:flex-start;line-height:1.45;font-size:14px}.symbol{min-width:13px;height:13px;border-radius:50%;margin-top:4px;background:var(--p)}.symbol.s{background:var(--s)}.summary-line b{margin-right:3px}.question{margin:13px 0 0;border:1px solid #cbdce8;background:#eaf2f9;border-radius:11px;padding:11px 14px;font-size:15px;line-height:1.65}.question strong{color:#1b4362}
+@media(min-width:1050px) and (max-height:790px){header{padding-top:10px;padding-bottom:10px}main{padding-top:10px}.controls{padding-top:8px;padding-bottom:8px}.panel-header{padding-top:10px}#map{max-height:calc(100vh - 258px);object-fit:contain}.question{margin-top:9px}}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.time-wrap{order:3;flex-basis:100%}aside{grid-template-columns:1fr 1fr}.summary-panel{grid-column:1/-1}.question{font-size:14px}}
+@media(max-width:620px){header{align-items:flex-start}.header-actions button{font-size:12px;padding:7px}header p{font-size:12px}.controls{gap:8px;padding:10px}button.primary{min-width:110px;padding:10px;font-size:15px}.speed button{padding:6px 8px}aside{grid-template-columns:1fr}.summary-panel{grid-column:auto}.panel-header{padding:12px 12px 9px}h2{font-size:17px}.wave-legend{padding-left:12px;gap:8px}.wave-control{font-size:13px}.canvas-wrap{padding:0 5px 7px}.clock{font-size:20px}.metric strong{font-size:22px}}
+
+.compare-panel{margin-top:14px;scroll-margin-top:12px}
+.compare-panel .panel-header{padding-bottom:12px}
+.compare-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.compare-actions label{font-size:14px;display:flex;gap:5px;align-items:center;cursor:pointer}
+.compare-actions input{accent-color:var(--navy);width:17px;height:17px}
+.compare-graph{padding:0 12px 12px}
+#compareGraph{aspect-ratio:960/342;background:white;border:1px solid #d6dce2;border-radius:7px}
+.compare-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 16px 12px;flex-wrap:wrap}
+@media(max-width:620px){.compare-graph{padding:0 5px 8px}.compare-actions label{font-size:12px}.compare-actions .outline{font-size:12px;padding:7px}.compare-panel .panel-header{gap:8px}}
+@media print{body{background:white}header,.controls,.layout,.question,main>.info,.compare-actions,.compare-foot button{display:none!important} main{padding:0;max-width:none}.compare-panel{border:0;box-shadow:none;margin:0;break-inside:avoid}.compare-graph{padding:0}#compareGraph{border:none} .compare-foot{padding:4px 0}}
+</style>
+</head>
+<body>
+<header>
+<div><h1>地震の波の伝わり方</h1><p>震源から広がるP波とS波を観察しよう</p></div>
+<div class="header-actions"><button class="outline" id="fullscreen" title="画面全体に表示">⛶ 全画面</button></div>
+</header>
+<main>
+<section class="controls" aria-label="再生操作">
+<button class="primary" id="play">▶ 地震発生</button>
+<button class="outline" id="reset">↺ リセット</button><button class="outline" id="compareJump">地震計の記録を比較 ↓</button>
+<div class="time-wrap"><div class="clock" id="clock">0.0 <small>秒</small></div><input type="range" min="0" max="80" value="0" step="0.1" aria-label="地震発生からの経過時間" id="time"><span class="sub">80秒</span></div>
+<div class="speed" aria-label="再生速度"><button data-speed="1" class="active" aria-pressed="true">1倍</button><button data-speed="2" aria-pressed="false">2倍</button><button data-speed="4" aria-pressed="false">4倍</button></div>
+</section>
+<div class="layout">
+<section class="panel">
+<div class="panel-header"><div><h2>波の広がりと地面の振動</h2><p class="sub">震源を通る地中の平面を表した模式図</p></div></div>
+<div class="wave-legend">
+<label class="wave-control p"><input id="showP" type="checkbox" checked> P波 <small>6 km/s</small></label>
+<label class="wave-control s"><input id="showS" type="checkbox" checked> S波 <small>3 km/s</small></label>
+<span class="sub">● 地面の粒子</span>
+</div>
+<div class="canvas-wrap"><canvas id="map" width="740" height="468" aria-label="震源を中心にP波とS波が同心円状に広がり、地面の粒子が振動する図"></canvas></div>
+<div class="info">青い円はP波、オレンジの円はS波の先頭。<strong>粒子はその場の近くで振動し、波が遠くへ伝わります。</strong></div>
+</section>
+<aside>
+<section class="panel">
+<div class="panel-header"><div><h2>観測地点</h2><p class="sub">地点を選ぶと地震計の記録が変わります。</p></div></div>
+<div class="stations" id="stations">
+<button class="station selected" data-st="0" aria-pressed="true"><span class="st-top"><span class="st-letter">A</span><span class="st-distance">60 km</span></span><span class="st-state" id="state0">到着前</span></button>
+<button class="station" data-st="1" aria-pressed="false"><span class="st-top"><span class="st-letter">B</span><span class="st-distance">120 km</span></span><span class="st-state" id="state1">到着前</span></button>
+<button class="station" data-st="2" aria-pressed="false"><span class="st-top"><span class="st-letter">C</span><span class="st-distance">180 km</span></span><span class="st-state" id="state2">到着前</span></button>
+</div>
+<div class="rule"></div>
+<div class="panel-header"><h2 id="graphTitle">地点Aの地震計</h2><span class="sub" id="distText">震源から60 km</span></div>
+<div class="arrivals">
+<div class="metric p"><span>P波が到着</span><strong id="pTime">—</strong></div>
+<div class="metric s"><span>S波が到着</span><strong id="sTime">—</strong></div>
+<div class="metric"><span>初期微動継続時間</span><strong id="gapTime">—</strong></div>
+</div>
+<div class="graph-wrap"><canvas id="graph" width="520" height="181" aria-label="観測地点の地震計の模式記録"></canvas></div>
+<div class="observation-note" id="obsNote">P波が届くまで、地面は揺れません。</div>
+</section>
+<section class="panel summary-panel">
+<div class="summary">
+<div class="summary-line"><span class="symbol"></span><div><b style="color:var(--p)">P波・初期微動</b>　速く伝わり、進む向きと同じ向きに振動（縦波）。比較的小さな揺れ。</div></div>
+<div class="summary-line"><span class="symbol s"></span><div><b style="color:var(--s)">S波・主要動</b>　遅く伝わり、進む向きに垂直な向きに振動（横波）。比較的大きな揺れ。</div></div>
+</div>
+</section>
+</aside>
+</div>
+<section class="panel compare-panel" id="comparison" aria-label="3地点の地震計の記録">
+<div class="panel-header"><div><h2>3地点の地震計の記録</h2><p class="sub" id="compareStatus" aria-live="polite">地震を発生させると、3地点の記録が蓄積されます。</p></div>
+<div class="compare-actions"><label><input type="checkbox" id="showDistance" checked> 震源距離</label><label><input type="checkbox" id="showAnswers"> P波・S波の到着と初期微動継続時間</label><button class="outline" id="printGraph">記録を印刷</button></div></div>
+<div class="compare-graph"><canvas id="compareGraph" width="960" height="342" aria-label="地点A、B、Cの地震波形を縦に並べた共通時間軸のグラフ"></canvas></div>
+<div class="compare-foot"><span class="sub">3地点とも同じ時間軸（地震発生からの経過時間）で比較。揺れの大きさは模式的に表示しています。</span><button class="outline" id="backToSim">↑ シミュレーションへ戻る</button></div>
+</section>
+<div class="question"><strong>考えてみよう：</strong>震源から遠い地点ほど、P波が到着してからS波が到着するまでの時間はどうなるだろうか？</div>
+<div class="info" style="border:0;padding:8px 2px 0">※ 学習用の単純化したモデルです。波の速さは一定、振幅は見やすく誇張しています。実際の波は地中を立体的に広がり、地盤や震源の条件によって揺れ方が変わります。</div>
+</main>
+<script>
+'use strict';
+const P=6,S=3,END=80,distances=[60,120,180],letters=['A','B','C'];
+const map=document.getElementById('map'),graph=document.getElementById('graph'),ctx=map.getContext('2d'),g=graph.getContext('2d');
+const W=740,H=468,cx=345,cy=232,k=1.72,pColor='#087caf',sColor='#c64e0d',navy='#18354c';
+const $=id=>document.getElementById(id);
+let t=0,playing=false,speed=1,selected=0,prev=null;
+const dotSpacing=18;
+const points=[];
+for(let y=18;y<H-12;y+=dotSpacing)for(let x=16;x<W-9;x+=dotSpacing){const rx=x-cx,ry=y-cy,r=Math.hypot(rx,ry);if(r>13)points.push({x,y,rx,ry,r,ux:rx/r,uy:ry/r,km:r/k});}
+function envelope(age,duration,decay){if(age<0||age>duration)return 0;return (1-Math.exp(-age*4))*Math.exp(-age/decay)*Math.min(1,(duration-age)/2)}
+function pMotion(age){return 2.9*envelope(age,38,21)*Math.sin(age*5.2)}
+function sMotion(age){return 10.3*envelope(age,15,7.6)*Math.sin(age*3.7)}
+function motion(d,now){return {p:pMotion(now-d/P),s:sMotion(now-d/S)}}
+function stationState(d){let a=d/P,b=d/S;return t+1e-7<a?['到着前','']:t+1e-7<b?['初期微動','p']:t<b+15?['主要動','s']:['揺れの後','']}
+function setCanvas(canvas,context,w,h){let dpr=Math.min(window.devicePixelRatio||1,2);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}context.setTransform(dpr,0,0,dpr,0,0)}
+function circle(c,x,y,r,fill,stroke,width=1){c.beginPath();c.arc(x,y,Math.max(0,r),0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}}
+function text(c,txt,x,y,size=14,color=navy,bold=false,align='left'){c.fillStyle=color;c.font=(bold?'700 ':'500 ')+size+'px system-ui, sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillText(txt,x,y)}
+function rounded(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke()}}
+function ringFront(radius,type){
+ if(radius<1)return;
+ const color=type==='P'?pColor:sColor, maxRadius=Math.hypot(Math.max(cx,W-cx),Math.max(cy,H-cy));if(radius>maxRadius+5)return;
+ circle(ctx,cx,cy,radius,null,color,3.3);
+ // Attach a readable label only while the front remains within the diagram.
+ const angles=type==='P'?[-2.28,-Math.PI/2,2.40,Math.PI,0]:[-.85,-1.18,.9,0,Math.PI];
+ for(const a of angles){let x=cx+radius*Math.cos(a),y=cy+radius*Math.sin(a);if(radius>31&&x>39&&x<W-39&&y>27&&y<H-26){rounded(ctx,x-23,y-13,46,26,7,color);text(ctx,type+'波',x,y,15,'white',true,'center');break}}
+}
+function drawMap(){
+ setCanvas(map,ctx,W,H);ctx.clearRect(0,0,W,H);
+ ctx.fillStyle='#f3f8fc';ctx.fillRect(0,0,W,H);
+ // Subtle scale grid; label at bottom indicates measured horizontal distance.
+ ctx.strokeStyle='#dce7f0';ctx.lineWidth=1;
+ for(let dx=-180;dx<=180;dx+=60){let x=cx+dx*k;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+ for(let dy=-120;dy<=120;dy+=60){let y=cy+dy*k;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ const pOn=$('showP').checked,sOn=$('showS').checked;
+ // Waves are traveling disturbances. Radial displacement is longitudinal,
+ // tangential displacement transverse. Both start at the same source and time.
+ const pr=t*P*k,sr=t*S*k;
+ if(pOn&&t>0){circle(ctx,cx,cy,Math.max(0,pr), '#087caf09')}
+ if(sOn&&t>0){circle(ctx,cx,cy,Math.max(0,sr), '#c64e0d08')}
+ for(const pt of points){
+   let m=motion(pt.km,t),p=pOn?m.p:0,s=sOn?m.s:0;
+   let x=pt.x+p*pt.ux-s*pt.uy,y=pt.y+p*pt.uy+s*pt.ux;
+   let activeS=Math.abs(s)>.65,activeP=Math.abs(p)>.38;
+   if(activeS||activeP){ctx.beginPath();ctx.moveTo(pt.x,pt.y);ctx.lineTo(x,y);ctx.strokeStyle=activeS?'#c64e0d44':'#087caf55';ctx.lineWidth=1;ctx.stroke()}
+   circle(ctx,x,y,activeS?2.5:activeP?2.2:1.65,activeS?'#cf651f':activeP?'#268eb7':'#9bb1c3');
+ }
+ if(pOn)ringFront(pr,'P');
+ if(sOn)ringFront(sr,'S');
+ ctx.setLineDash([5,5]);ctx.strokeStyle='#5f758866';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+180*k,cy);ctx.stroke();ctx.setLineDash([]);
+ // Observation points have stationary reference rings plus displaced markers.
+ distances.forEach((d,i)=>{
+   const ox=cx+d*k,oy=cy,m=motion(d,t),dx=pOn?m.p:0,dy=sOn?m.s:0;
+   circle(ctx,ox,oy,14,null,i===selected?'#18354c':'#91a8b9',i===selected?2:1.2);
+   if(i===selected)circle(ctx,ox,oy,19,null,'#18354c44',1);
+   const [state,mode]=stationState(d),fill=mode==='s'&&sOn?sColor:mode==='p'&&pOn?pColor:'#37536b';
+   circle(ctx,ox+dx,oy+dy,10,fill,'#fff',2);
+   rounded(ctx,ox-32,oy+25,64,42,7,'#ffffffed','#d1e0ea');
+   text(ctx,'地点'+letters[i],ox,oy+37,14,navy,true,'center');text(ctx,d+' km',ox,oy+54,13,'#52677d',false,'center');
+ });
+ // Seismic focus shown above all layers.
+ if(t<2&&t>0)circle(ctx,cx,cy,12+t*7,'#db395b24');
+ circle(ctx,cx,cy,11,'#c6334d','#fff',2);
+ ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(cx-4,cy);ctx.lineTo(cx+4,cy);ctx.moveTo(cx,cy-4);ctx.lineTo(cx,cy+4);ctx.stroke();
+ rounded(ctx,cx-29,cy+25,58,27,7,'#fff','#e9c5ce');text(ctx,'震源',cx,cy+38,15,'#aa2341',true,'center');
+ // Distance scale.
+ const lx=22,ly=H-22;
+ rounded(ctx,lx-8,ly-30,126,41,7,'#ffffffeb','#dae5ee');
+ ctx.strokeStyle=navy;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx+60*k,ly);ctx.moveTo(lx,ly-4);ctx.lineTo(lx,ly+4);ctx.moveTo(lx+60*k,ly-4);ctx.lineTo(lx+60*k,ly+4);ctx.stroke();
+ text(ctx,'60 km',lx+30*k,ly-15,13,navy,true,'center');
+}
+function graphSignal(x,d){let m=motion(d,x);return m.p*.75+m.s}
+function drawGraph(){
+ const GW=520,GH=181,L=46,R=501,T=23,B=135,mid=(T+B)/2;
+ setCanvas(graph,g,GW,GH);g.clearRect(0,0,GW,GH);g.fillStyle='#fcfdff';g.fillRect(0,0,GW,GH);
+ const d=distances[selected],a=d/P,b=d/S,tx=v=>L+v/END*(R-L);
+ // time regions visible only after the arrivals happen.
+ if(t>=a){g.fillStyle='#087caf13';g.fillRect(tx(a),T,tx(Math.min(t,b))-tx(a),B-T)}
+ if(t>=b){g.fillStyle='#c64e0d14';g.fillRect(tx(b),T,tx(Math.min(t,b+15))-tx(b),B-T)}
+ g.strokeStyle='#e2eaf1';g.lineWidth=1;
+ for(let i=0;i<=80;i+=10){const x=tx(i);g.beginPath();g.moveTo(x,T);g.lineTo(x,B);g.stroke();text(g,String(i),x,B+13,12,'#536a80',false,'center')}
+ for(const y of [T,mid,B]){g.beginPath();g.moveTo(L,y);g.lineTo(R,y);g.stroke()}
+ g.strokeStyle='#526a80';g.lineWidth=1.15;g.beginPath();g.moveTo(L,T);g.lineTo(L,B);g.lineTo(R,B);g.stroke();
+ text(g,'揺れ',L-6,T-8,12,'#536a80',true,'right');text(g,'時間（秒）',R,GH-12,12,'#536a80',false,'right');
+ const sampled=Math.min(t,END);
+ g.save();g.beginPath();g.rect(L,T,R-L,B-T);g.clip();g.lineWidth=2;g.strokeStyle=navy;g.beginPath();
+ for(let i=0;i<=Math.ceil(sampled*30);i++){let x=Math.min(i/30,sampled),y=mid-graphSignal(x,d)*5.0;if(i===0)g.moveTo(tx(x),y);else g.lineTo(tx(x),y)}g.stroke();g.restore();
+ for(const [time,color,label] of [[a,pColor,'P波'],[b,sColor,'S波']])if(t+1e-7>=time){g.strokeStyle=color;g.setLineDash([4,3]);g.lineWidth=1.5;g.beginPath();g.moveTo(tx(time),T);g.lineTo(tx(time),B);g.stroke();g.setLineDash([]);text(g,label,tx(time),12,13,color,true,'center')}
+ if(t>=a&&Math.min(t,b)-a>6){let x1=tx(a),x2=tx(Math.min(t,b)),y=mid+34;g.lineWidth=1.5;g.strokeStyle=pColor;g.beginPath();g.moveTo(x1,y-4);g.lineTo(x1,y+4);g.moveTo(x1,y);g.lineTo(x2,y);g.moveTo(x2,y-4);g.lineTo(x2,y+4);g.stroke()}
+ g.strokeStyle='#1d394d88';g.lineWidth=1;g.beginPath();g.moveTo(tx(t),T);g.lineTo(tx(t),B);g.stroke();
+}
+const compareGraph=$('compareGraph'),cg=compareGraph.getContext('2d');
+function drawComparison(){
+ const CW=960,CH=342,L=112,R=932,top=14,bottom=302,rowH=96,x=v=>L+v/END*(R-L),showAnswers=$('showAnswers').checked;
+ setCanvas(compareGraph,cg,CW,CH);cg.clearRect(0,0,CW,CH);cg.fillStyle='#fff';cg.fillRect(0,0,CW,CH);
+ const ink='#20242b',grey='#818995';
+ // Shared scale and grid: 5-second intervals, 10-second labels.
+ for(let tick=0;tick<=END;tick+=5){
+  cg.strokeStyle=tick%10===0?'#cbd0d7':'#e6e9ed';cg.lineWidth=tick%10===0?1:.7;
+  cg.beginPath();cg.moveTo(x(tick),top);cg.lineTo(x(tick),bottom);cg.stroke();
+  cg.strokeStyle=ink;cg.lineWidth=1;cg.beginPath();cg.moveTo(x(tick),bottom);cg.lineTo(x(tick),bottom+(tick%10===0?7:4));cg.stroke();
+  if(tick%10===0)text(cg,String(tick),x(tick),bottom+17,14,ink,false,'center');
+ }
+ cg.strokeStyle=ink;cg.lineWidth=1.5;cg.beginPath();cg.moveTo(L,top);cg.lineTo(L,bottom);cg.lineTo(R,bottom);cg.stroke();
+ distances.forEach((d,i)=>{
+  const y0=top+i*rowH,mid=y0+47,a=d/P,b=d/S;
+  text(cg,'地点 '+letters[i],L-13,mid-8,18,ink,true,'right');
+  if($('showDistance').checked)text(cg,d+' km',L-13,mid+14,14,grey,false,'right');
+  cg.strokeStyle='#e4e7eb';cg.lineWidth=1;cg.beginPath();cg.moveTo(L,y0+rowH);cg.lineTo(R,y0+rowH);cg.stroke();
+  cg.strokeStyle='#a1a8b0';cg.lineWidth=.9;cg.beginPath();cg.moveTo(L,mid);cg.lineTo(R,mid);cg.stroke();
+  cg.save();cg.beginPath();cg.rect(L,y0+5,R-L,rowH-10);cg.clip();
+  cg.strokeStyle=ink;cg.lineWidth=1.55;cg.lineJoin='round';cg.beginPath();
+  for(let j=0;j<=Math.ceil(t*40);j++){
+   const v=Math.min(j/40,t),yy=mid-graphSignal(v,d)*3.45;
+   if(j===0)cg.moveTo(x(v),yy);else cg.lineTo(x(v),yy);
+  }
+  cg.stroke();cg.restore();
+  if(showAnswers){
+   for(const [at,color,label] of [[a,pColor,'P波'],[b,sColor,'S波']]){
+    if(t+1e-7<at)continue;
+    cg.strokeStyle=color;cg.lineWidth=1.5;cg.setLineDash([4,3]);cg.beginPath();cg.moveTo(x(at),y0+19);cg.lineTo(x(at),y0+73);cg.stroke();cg.setLineDash([]);
+    text(cg,label,x(at),y0+10,14,color,true,'center');
+   }
+   if(t+1e-7>=b){
+    const yy=y0+81;cg.strokeStyle=pColor;cg.lineWidth=1.3;cg.beginPath();cg.moveTo(x(a),yy-5);cg.lineTo(x(a),yy);cg.lineTo(x(b),yy);cg.lineTo(x(b),yy-5);cg.stroke();
+    text(cg,(b-a)+'秒',(x(a)+x(b))/2,yy+7,12,pColor,true,'center');
+   }
+  }
+ });
+ if(t>0&&t<END){
+  cg.strokeStyle='#536a8099';cg.lineWidth=1.2;cg.setLineDash([3,4]);cg.beginPath();cg.moveTo(x(t),top);cg.lineTo(x(t),bottom);cg.stroke();cg.setLineDash([]);
+ }
+ text(cg,'地震発生からの時間（秒）',(L+R)/2,CH-8,14,ink,true,'center');
+ const status=t===0?'地震を発生させると、3地点の記録が蓄積されます。':t>=END?'記録完了。初期微動と主要動の始まりを比べてみよう。':'記録中・'+t.toFixed(1)+'秒';
+ if($('compareStatus').textContent!==status)$('compareStatus').textContent=status;
+}
+function metric(id,time){$(id).innerHTML=time===null?'—':time.toFixed(1)+' <small>秒</small>'}
+function update(){
+ $('clock').innerHTML=t.toFixed(1)+' <small>秒</small>';$('time').value=t;
+ $('play').textContent=playing?'Ⅱ 一時停止':t===0?'▶ 地震発生':t>=END?'▶ もう一度':'▶ 再生';
+ distances.forEach((d,i)=>{let [state,mode]=stationState(d),el=$('state'+i);el.textContent=state;el.className='st-state'+(mode?' '+mode:'')});
+ let d=distances[selected],a=d/P,b=d/S;
+ $('graphTitle').textContent='地点'+letters[selected]+'の地震計';$('distText').textContent='震源から'+d+' km';
+ metric('pTime',t+1e-7>=a?a:null);metric('sTime',t+1e-7>=b?b:null);metric('gapTime',t+1e-7>=b?b-a:null);
+ $('obsNote').textContent=t<a?'P波が届くまで、地面は揺れません。':t<b?'P波が到着しました。比較的小さな揺れ（初期微動）が始まります。':t<b+15?'S波が到着しました。比較的大きな揺れ（主要動）が始まります。':'主要動の後、揺れは次第に小さくなります。';
+ drawMap();drawGraph();drawComparison();
+}
+function select(i){selected=i;document.querySelectorAll('.station').forEach((el,j)=>{el.classList.toggle('selected',i===j);el.setAttribute('aria-pressed',String(i===j))});update()}
+$('play').addEventListener('click',()=>{if(playing){playing=false}else{if(t>=END)t=0;playing=true;prev=null}update()});
+$('reset').addEventListener('click',()=>{playing=false;t=0;prev=null;update()});
+$('time').addEventListener('input',e=>{playing=false;t=Number(e.target.value);prev=null;update()});
+document.querySelectorAll('[data-speed]').forEach(btn=>btn.addEventListener('click',()=>{speed=Number(btn.dataset.speed);document.querySelectorAll('[data-speed]').forEach(b=>{const active=b===btn;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})}));
+document.querySelectorAll('.station').forEach(btn=>btn.addEventListener('click',()=>select(Number(btn.dataset.st))));
+map.addEventListener('click',e=>{const rect=map.getBoundingClientRect();let x=(e.clientX-rect.left)*W/rect.width,y=(e.clientY-rect.top)*H/rect.height;distances.forEach((d,i)=>{if(Math.abs(x-(cx+d*k))<=35&&Math.abs(y-cy)<=69)select(i)})});
+$('showP').addEventListener('change',update);$('showS').addEventListener('change',update);
+$('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(e){console.log('Fullscreen not supported')}});
+document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'⛶ 全画面解除':'⛶ 全画面';update()});
+if(!document.documentElement.requestFullscreen)$('fullscreen').hidden=true;
+function loop(now){if(playing){if(prev!==null){t=Math.min(END,t+Math.min(.12,(now-prev)/1000)*speed);if(t>=END){playing=false;requestAnimationFrame(()=>$('comparison').scrollIntoView({behavior:'smooth',block:'start'}))}update()}prev=now}else prev=null;requestAnimationFrame(loop)}
+$('showDistance').addEventListener('change',drawComparison);
+$('showAnswers').addEventListener('change',drawComparison);
+$('compareJump').addEventListener('click',()=>$('comparison').scrollIntoView({behavior:'smooth',block:'start'}));
+$('backToSim').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+$('printGraph').addEventListener('click',()=>window.print());
+update();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
