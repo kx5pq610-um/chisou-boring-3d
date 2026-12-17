@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>日本列島の地震と津波｜中学理科</title>
+<style>
+:root{--ink:#163044;--muted:#526d7c;--line:#d4e0e6;--blue:#167eae;--orange:#bc531c;--bg:#edf3f6;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}*{box-sizing:border-box}body{margin:0}header{background:white;border-bottom:1px solid var(--line);padding:14px clamp(12px,3vw,30px);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:clamp(21px,2.6vw,30px);margin:0}a{color:#12668c;text-decoration:none;font-weight:650}header a{font-size:14px}main{max-width:1280px;padding:14px;margin:auto}nav{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:12px}button,input{font:inherit}button{cursor:pointer;border:1px solid #c3d4df;background:white;border-radius:9px;padding:10px;font-weight:700;color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid #0e91cb;outline-offset:2px}nav button{text-align:left;line-height:1.3;font-size:14px;min-height:57px}nav small{display:block;color:#526d7c;margin-bottom:4px}nav button.active{background:#163e58;color:white;border-color:#163e58}nav button.active small{color:#ceebf6}.card{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 3px 10px #2344550c}.heading{padding:13px 16px 8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h2{font-size:21px;margin:0}.prompt{font-size:15px;margin:5px 0 0;color:var(--muted)}.controls{display:flex;gap:9px;align-items:center;padding:7px 16px 12px;flex-wrap:wrap}.primary{background:#164a68;color:white;border-color:#164a68;min-width:113px}.slider{display:flex;align-items:center;flex:1;min-width:180px;gap:8px;font-size:13px;color:var(--muted)}input[type=range]{width:100%;accent-color:#176887}.toggle{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:650;cursor:pointer}.toggle input{accent-color:#176887;width:18px;height:18px}.diagram{padding:0 12px}.diagram canvas{width:100%;height:auto;display:block;border:1px solid #cddde6;border-radius:8px;background:#f8fbfc;aspect-ratio:1000/445}.status{display:flex;gap:9px;align-items:center;padding:10px 16px;min-height:50px;font-size:15px;font-weight:650}.status span:first-child{color:#186a98;white-space:nowrap}.study{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:12px 16px;background:#f3f8fa;border-top:1px solid #dae6ec}.task{font-size:15px;line-height:1.55}.task b{display:block;margin-bottom:3px}.keywords{color:var(--muted);font-size:13px;margin:4px 0 0}.answer{grid-column:1/-1;background:white;border:1px solid #b9d8e5;border-radius:9px;padding:12px;line-height:1.65;font-size:15px;white-space:pre-line}.foot{font-size:12px;color:#576e7d;margin:10px 3px;line-height:1.5} [hidden]{display:none!important} @media(max-width:700px){header{align-items:flex-start}header a{font-size:12px;max-width:90px}main{padding:8px}nav{grid-template-columns:repeat(2,1fr);gap:5px}nav button{font-size:13px;min-height:43px;padding:7px}nav small{display:inline;margin-right:6px}.heading{padding:11px 10px 6px}h2{font-size:18px}.prompt{font-size:13px}.controls{padding:5px 10px 8px;gap:6px}.controls button{font-size:13px;padding:8px}.slider{order:4;flex-basis:100%}.diagram{padding:0 5px}.status{padding:8px 10px;font-size:13px}.study{padding:10px;grid-template-columns:1fr}.study button{justify-self:start}.task,.answer{font-size:14px}.toggle{font-size:12px}}
+</style></head><body>
+<header><h1>日本列島の地震と津波</h1><a href="earthquake_2d_seismograms.html">P波・S波の実験 ↗</a></header>
+<main>
+<nav id="tabs" aria-label="学習課題">
+<button data-mode="0" class="active"><small>問1・2</small>震源とプレート</button>
+<button data-mode="1"><small>問3</small>海溝型地震</button>
+<button data-mode="2"><small>問4</small>活断層</button>
+<button data-mode="3"><small>問5</small>津波の発生</button>
+<button data-mode="4"><small>問6</small>風の波と津波</button>
+</nav>
+<section class="card"><div class="heading"><div><h2 id="title"></h2><p class="prompt" id="prompt"></p></div><button id="full">⛶ 全画面</button></div>
+<div class="controls"><button id="play" class="primary">▶ 再生</button><button id="reset">↺ 最初から</button><button id="step">次の段階 →</button><label class="toggle" id="overlayLabel"><input type="checkbox" id="overlay">プレートを重ねる</label><div class="slider"><span id="leftText">開始</span><input aria-label="シミュレーションの進み具合" id="time" type="range" min="0" max="100" step=".1" value="0"><span id="rightText">完了</span></div></div>
+<div class="diagram"><canvas id="view" width="1000" height="445" role="img" aria-label="地震と津波の仕組みを示す断面図"></canvas></div>
+<div class="status"><span id="phase"></span><span id="status"></span></div>
+<div class="study"><div class="task"><b id="question"></b><span id="keywords" class="keywords"></span></div><button id="reveal" aria-expanded="false">説明を確認する</button><div class="answer" id="answer" hidden></div></div>
+</section><p class="foot">学習用の模式図です。プレートや海底の動き、津波の高さ・速さ、粒子の変位は見やすく誇張または単純化しています。実際の地震・津波の予測には使えません。</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('view'),c=canvas.getContext('2d'),W=1000,H=445;
+const modes=[
+{title:'震源の分布と海洋プレート',prompt:'確認問題の図1と同じ向きで、地震が発生する場所を見よう。',q:'問1・2　日本海溝から西へ向かうと、震源の深さはどう変わる？ なぜ？',key:'震源・深さ・海洋プレート・沈み込み',ans:'日本海溝から日本海側へ向かうほど、斜めに並ぶ震源は深くなる。\n太平洋側の海洋プレートが陸側のプレートの下に沈み込んでいるため、そのプレートの境界や内部で地震が起こり、震源が斜めに分布する。',steps:[0,33,66,100],duration:10},
+{title:'海溝付近で地震が起こる仕組み',prompt:'ゆっくり動くプレートと、急にずれる境界を観察しよう。',q:'問3　プレートは少しずつ動くのに、なぜ地震は突然起こる？',key:'陸側のプレート・ひずみ・ずれ',ans:'海洋プレートが沈み込むとき、固着した境界では陸側のプレートが引きずられ、ひずみがたまる。ひずみが限界に達すると境界が急にずれ、地震が起こる。',steps:[0,25,65,76,100],duration:12},
+{title:'内陸の活断層',prompt:'地層の線がずれる場所に注目しよう。',q:'問4　過去にずれた断層が再び動くのはなぜ？',key:'活断層・ひずみ',ans:'活断層とは、過去に繰り返しずれ、今後もずれ動く可能性のある断層。地下の岩盤に力が加わってひずみがたまり、限界に達すると断層が再びずれることがある。',steps:[0,30,66,76,100],duration:12},
+{title:'津波が発生する仕組み',prompt:'海底が急に隆起すると、その上の海水はどうなるだろう？',q:'問5　海底が広い範囲で急に隆起したとき、津波はどのように発生する？',key:'津波・海底の変形・海水',ans:'広い範囲の海底が急に隆起すると、海底から海面までの海水が持ち上げられる。海面に生じた変化が周囲へ波として伝わり、津波になる。',steps:[0,15,30,55,100],duration:14},
+{title:'風による波と津波の違い',prompt:'青い点は海水の粒子。深い場所の動きに注目しよう。',q:'問6　普段の波と津波では、海水の動く範囲はどう違う？',key:'津波・海面・海底',ans:'風で起こる波（波長が短い波）では主に海面付近の海水が動き、深くなるほど動きは小さくなる。津波は波長が非常に長く、海面付近から海底付近までの海水が動く。',steps:[0,25,50,75,100],duration:10}
+];
+let mode=0,t=0,running=false,last=null;const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)},lerp=(a,b,u)=>a+(b-a)*u;
+const C={ink:'#173848',muted:'#56717d',water:'#bce7f3',waterDeep:'#6fbad4',land:'#d6c5a1',rock:'#e9d8b8',ocean:'#789bac',red:'#b52f3d',blue:'#076d99',orange:'#b6531c'};
+function line(pts,color=C.ink,width=2,dash=[]){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.lineJoin='round';c.lineCap='round';c.stroke();c.setLineDash([])}
+function poly(pts,fill,stroke,width=2){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}}
+function text(s,x,y,n=19,color=C.ink,bold=false,align='left'){c.font=(bold?'750 ':'500 ')+n+'px system-ui,sans-serif';c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y)}
+function dot(x,y,r,fill,stroke){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}}
+function arrow(x,y,xx,yy,color=C.blue,w=3){line([[x,y],[xx,yy]],color,w);const a=Math.atan2(yy-y,xx-x),s=10+w;poly([[xx,yy],[xx-s*Math.cos(a-.48),yy-s*Math.sin(a-.48)],[xx-s*Math.cos(a+.48),yy-s*Math.sin(a+.48)]],color)}
+function tag(s,x,y,{color=C.ink,bg='#ffffffed',size=18}={}){c.font='700 '+size+'px system-ui,sans-serif';let w=c.measureText(s).width+18;c.fillStyle=bg;c.beginPath();c.roundRect(x-w/2,y-16,w,32,7);c.fill();text(s,x,y,size,color,true,'center')}
+function star(x,y,r=18){let p=[];for(let i=0;i<16;i++){let a=i*Math.PI/8,rr=i%2?r*.38:r;p.push([x+Math.cos(a)*rr,y+Math.sin(a)*rr])}poly(p,'#ffb52d','#a74718',2)}
+function base(){let d=Math.min(2,devicePixelRatio||1);if(canvas.width!==W*d||canvas.height!==H*d){canvas.width=W*d;canvas.height=H*d}c.setTransform(d,0,0,d,0,0);c.fillStyle='#f7fbfd';c.fillRect(0,0,W,H)}
+function drawDistribution(){
+ const left=106,right=960,top=94,depth=d=>top+d*1.36,trench=704,show=$('overlay').checked;
+ c.fillStyle='#fff';c.fillRect(left,top,right-left,depth(250)-top);
+ for(let d=0;d<=250;d+=50){line([[left,depth(d)],[right,depth(d)]],'#c5d4dc',1);text(d+' km',94,depth(d),17,C.muted,false,'right')}
+ const coast=440;
+ if(show){
+ poly([[left,top],[coast-90,top],[coast-25,top-27],[coast+10,top-8],[coast+37,top],[trench-8,top+25],[left,depth(214)]],'#efd9b1','#b09874',2);
+ poly([[right,top+3],[trench+40,top+4],[trench,top+23],[left,depth(220)],[left,depth(250)],[right,top+58]],'#7fa6b7aa','#547e91',2);
+ poly([[left,top-4],[coast-90,top-4],[coast-25,top-27],[coast+10,top-8],[coast+37,top-4],[trench-8,top+25],[trench+40,top-4],[right,top-4],[right,top+4],[trench+40,top+5],[trench,top+23],[coast+37,top],[coast-90,top],[left,top]],'#afdce9');
+ tag('陸側のプレート',328,143,{bg:'#fff4da'});tag('海洋プレート',790,161,{bg:'#e7f7fa',color:C.blue});
+ arrow(876,121,752,121,C.blue,4);arrow(613,151,530,191,C.blue,4);arrow(408,250,320,291,C.blue,4);
+ }
+ line([[left,top],[left,depth(250)],[right,depth(250)]],C.ink,2);
+ line([[trench,top-14],[trench,depth(250)]],'#48606e',1.5,[5,5]);
+ text('西（日本列島・日本海側）',left+10,35,21,C.ink,true);
+ text('東（太平洋側）',right-5,35,21,C.ink,true,'right');
+ tag('日本海溝',trench,64,{size:18});
+ const pts=[[687,18],[665,27],[633,33],[591,45],[552,64],[509,77],[464,99],[420,120],[376,135],[328,151],[269,175],[204,197],[144,214],[287,15],[407,23],[805,17],[893,28]];
+ const focus=Math.min(12,Math.floor(t/100*13));
+ pts.forEach(([x,d],i)=>{dot(x,depth(d),7,'#172e3a','#fff');if(t>0&&i===focus){c.beginPath();c.arc(x,depth(d),12,0,Math.PI*2);c.strokeStyle='#b52f3d';c.lineWidth=3;c.stroke();}});
+ if(show){text('沈み込む方向',355,337,18,C.blue,true,'center')}
+ dot(782,414,6,C.ink);text('震源',797,414,16,C.ink);
+}
+function drawSubduction(){
+ const u=clamp(t/100),strain=ease(u/.68),slip=ease((u-.68)/.08),bend=30*strain-44*slip;
+ const coast=412,edge=680;
+ const ground=[ [0,108],[150,108],[230,71],[290,100],[350,85],[coast,112],[490,128+bend*.45],[575,162+bend*.72],[edge,199+bend] ];
+ const boundary=[[edge,199+bend],[610,219+bend*.8],[490,276+bend*.24],[350,339],[120,432],[0,445]];
+ poly([[0,108],...ground.slice(1),...boundary.slice(1),[0,445]],'#e1c49b','#ac8e63',2);
+ poly([[1000,160],[790,160],[edge,199+bend],...boundary.slice(1),[0,445],[1000,445]],'#789bac','#527e91',2);
+ poly([[coast,112],[1000,112],[1000,160],[790,160],[edge,199+bend],[575,162+bend*.72],[490,128+bend*.45]],'#b8e4f1','#80bdcf',1);
+ line(boundary,'#4d6875',3);line(ground,'#91764e',2);
+ for(let i=0;i<4;i++){let x=860-i*50+((t*1.6)%50);arrow(x+32,213,x-14,213,C.blue,3)}
+ arrow(545,277,459,316,C.blue,4);tag('海洋プレート',793,292,{color:C.blue});tag('陸側のプレート',266,157);
+ line([[coast,112],[490,128],[575,162],[edge,199]],'#788d83',2,[5,5]);
+ let lockX=613,lockY=218+bend*.78;
+ if(slip<.18){dot(lockX,lockY,11,'#a64c2e','#fff');tag('固着した境界',615,250,{color:C.orange});if(strain>.1)arrow(578,112,578+18*strain,151+22*strain,C.orange,4)}
+ else{star(lockX,lockY,22);tag('境界が急にずれる',lockX-26,lockY-49,{color:C.red});arrow(548,144+bend*.5,548,106+bend*.5,C.red,4)}
+ text('太平洋',900,80,21,C.blue,true,'center');text('日本列島',270,50,21,C.ink,true,'center');tag('海溝',686,89,{size:16});
+ text('ひずみ',95,362,17,C.ink,true);c.fillStyle='#f4ede1';c.fillRect(95,382,250,17);c.fillStyle=slip>.1?'#d5a26f':'#d87c37';c.fillRect(95,382,250*strain*(1-slip),17);line([[95,402],[345,402]],'#765c40',1);
+ if(u>.72&&u<.91){for(let i=0;i<3;i++){let r=(u-.72)*460+i*14;c.beginPath();c.arc(lockX,lockY,r,0,Math.PI*2);c.strokeStyle='#b4502770';c.lineWidth=1.7;c.stroke()}}
+}
+function drawFault(){
+ let u=t/100,strain=ease(u/.67),slip=ease((u-.67)/.09),shift=36+32*slip;
+ const faultX=y=>507-(y-105)*.48;
+ const leftSide=[[0,105],[507,105],[faultX(445),445],[0,445]],rightSide=[[507,105-shift],[1000,105-shift],[1000,445],[faultX(445),445]];
+ poly(leftSide,'#e6d3b0','#97805f');poly(rightSide,'#d8c3a1','#97805f');
+ c.save();c.beginPath();leftSide.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
+ for(let i=0;i<5;i++){let y=142+i*69;poly([[0,y],[faultX(y)+20,y+8*strain],[faultX(y+34)+20,y+34],[0,y+34]],['#b9aa84','#d4b68d','#a8b8a7','#ccb69d','#9aaf9f'][i]);line([[0,y],[faultX(y),y+8*strain]],'#947d65',1.5)}c.restore();
+ c.save();c.beginPath();rightSide.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
+ for(let i=0;i<6;i++){let y=142+i*69-shift;poly([[faultX(y)-25,y],[1000,y],[1000,y+34],[faultX(y+34)-25,y+34]],['#b9aa84','#d4b68d','#a8b8a7','#ccb69d','#9aaf9f','#b9aa84'][i%6]);line([[faultX(y),y],[1000,y]],'#947d65',1.5)}c.restore();
+ line([[507,105-shift],[507,105],[faultX(445),445]],'#7f3940',5);tag('過去にずれた断層',575,171,{color:C.red});line([[535,187],[473,252]],C.red,1.5);
+ arrow(92,224,191+strain*62,224,C.orange,5);arrow(911,192,810-strain*62,192,C.orange,5);tag('岩盤に力が加わる',182,186,{color:C.orange});tag('岩盤に力が加わる',825,155,{color:C.orange});
+ if(slip>.1){star(faultX(280),280,26);arrow(640,237,640,186,C.red,4);tag('再びずれる',645,278,{color:C.red})}
+ text('ひずみ',60,377,17,C.ink,true);c.fillStyle='#fff6e7';c.fillRect(60,397,255,15);c.fillStyle='#d77b36';c.fillRect(60,397,255*strain*(1-slip),15);
+}
+function drawTsunami(){
+ const u=t/100,up=ease((u-.08)/.14),travel=clamp((u-.22)/.78),sea=100;
+ let floor=x=>310-115*ease((x-790)/210)-34*up*Math.exp(-Math.pow((x-460)/100,4));
+ let surface=x=>sea-32*up*(1-ease(travel*6))*Math.exp(-Math.pow((x-460)/105,4))-32*up*ease(travel*5)*(Math.exp(-Math.pow((x-(460-340*travel))/68,2))+Math.exp(-Math.pow((x-(460+405*travel))/68,2))*(1+.7*ease((x-760)/190)));
+ let surf=[],bed=[];for(let x=0;x<=1000;x+=5){surf.push([x,surface(x)]);bed.push([x,floor(x)])}
+ poly([...surf,...bed.slice().reverse()],'#a6daea','#4f9fba',1);poly([...bed,[1000,445],[0,445]],'#d7c19d','#9b845e',2);
+ line(surf,'#137aa2',3);line(bed,'#8f7450',2);
+ // Compare the original seabed and the lifted seabed.
+ let old=[];for(let x=300;x<=625;x+=5)old.push([x,310]);line(old,'#92785b',1.5,[6,5]);
+ for(let y=145;y<=275;y+=30)for(let x=30;x<990;x+=35){if(y>floor(x)-12)continue;let f=Math.exp(-Math.pow((x-460)/125,4)),v=34*up*(1-ease(travel*6))*f;let dx=8*travel*(x<460?-1:1)*Math.exp(-Math.pow((x-(x<460?460-340*travel:460+405*travel))/95,2));dot(x+dx,y-v,2.6,'#4185a5')}
+ if(up>.05&&travel<.2){arrow(460,345,460,281,C.red,4);arrow(460,165,460,115,C.blue,4);tag('海底が隆起',460,378,{color:C.red});tag('海水全体が押し上げられる',460,50,{color:C.blue})}
+ else if(travel>=.2){arrow(410-250*travel,53,330-250*travel,53,C.blue,4);arrow(510+280*travel,53,590+280*travel,53,C.blue,4);tag('波として周囲へ伝わる',460,32,{color:C.blue});tag('海底の変形',460,369,{color:C.orange})}
+ else tag('地震前の海面と海底',475,54,{color:C.blue});
+ text('海面',22,83,18,C.blue,true);text('海水',30,195,18,C.blue,true);text('海底',22,335,18,C.orange,true);tag('沿岸方向',904,335,{color:C.ink});arrow(895,352,964,352,C.ink,2);
+ if(travel>.72)tag('浅くなると波高が高まることがある',754,175,{size:15,color:C.blue})
+}
+function drawCompare(){
+ const phase=t/100*Math.PI*4;
+ for(let i=0;i<2;i++){
+ let L=24+i*505,R=L+447,T=111,B=394,ts=i===1;
+ let surface=x=>T+ (ts?15:8)*Math.sin((x-L)/(ts?97:18)-phase);
+ let a=[];for(let x=L;x<=R;x+=3)a.push([x,surface(x)]);
+ poly([...a,[R,B],[L,B]],'#b4e0ee','#7ab9cd',1);line(a,'#157da5',2.5);c.fillStyle='#d6bd99';c.fillRect(L,B,R-L,28);line([[L,B],[R,B]],'#836f50',2);
+ c.save();c.beginPath();c.rect(L+1,T-20,R-L-2,B-T+20);c.clip();
+ for(let y=T+28;y<B-7;y+=38)for(let x=L+25;x<R-10;x+=36){
+  let dep=(y-T)/(B-T),theta=(x-L)/(ts?97:18)-phase,amp=ts?13:12*Math.exp(-(y-T)/50),dy=ts?5*(1-dep):amp,xx=x+amp*Math.cos(theta),yy=y+dy*Math.sin(theta);
+  if(ts||dep<.55){c.beginPath();c.ellipse(x,y,amp,Math.max(.8,dy),0,0,Math.PI*2);c.strokeStyle='#3887a76b';c.lineWidth=1;c.stroke()}
+  dot(xx,yy,3.7,'#226b90', '#dbf5fb');if(ts&&dep>.65)arrow(x-10,y+10,x+9,y+10,'#276b8e66',1.1);
+ }
+ c.restore();
+ text(ts?'津波（波長が長い）':'風による波（波長が短い）',L+223,30,22,C.ink,true,'center');tag(ts?'海底付近まで動く':'海面付近で大きく動く',L+223,65,{color:C.blue});
+ text('海面',L+10,91,15,C.blue);text('海底',L+10,410,15,C.orange);
+ if(ts){line([[R-18,143],[R-18,374]],C.blue,2);arrow(R-18,160,R-18,140,C.blue,2);arrow(R-18,352,R-18,376,C.blue,2)}
+ else{line([[R-18,137],[R-18,228]],C.blue,2);arrow(R-18,153,R-18,135,C.blue,2);arrow(R-18,212,R-18,230,C.blue,2)}
+ }
+ line([[500,12],[500,429]],'#d6e1e6',1.5);
+}
+const captions=[
+ [[0,'観察','黒い点は震源。深さの目盛りと点の並びを比べよう。'],[33,'観察','日本海溝付近から西へ、震源の位置を追ってみよう。'],[66,'比較','「プレートを重ねる」で点の並びとプレートの位置を比べよう。']],
+ [[0,'段階1','海洋プレートが陸側のプレートの下へ動く。'],[25,'段階2','固着した境界で陸側のプレートが引きずられる。'],[50,'段階3','岩盤にひずみがたまっていく。'],[68,'段階4','限界に達し、境界が急にずれて地震が発生する。']],
+ [[0,'段階1','過去のずれが地層に残っている。'],[25,'段階2','岩盤に力が加わり、ひずみがたまる。'],[67,'段階3','断層が急にずれて地震が発生する。']],
+ [[0,'段階1','地震前の海面と海底を確認しよう。'],[8,'段階2','地震によって海底が急に変形する。'],[22,'段階3','海面の変化が周囲へ波として広がる。'],[77,'段階4','沿岸では水深が浅くなり、波高が高くなることがある。']],
+ [[0,'比較','青い粒子がどの深さまで動いているか観察しよう。']]
+];
+const draw=[drawDistribution,drawSubduction,drawFault,drawTsunami,drawCompare];
+function update(){base();draw[mode]();$('time').value=t;$('play').textContent=running?'Ⅱ 一時停止':t>=100?'▶ もう一度':'▶ 再生';let row=captions[mode][0];for(const r of captions[mode])if(t>=r[0])row=r;$('phase').textContent=row[1];$('status').textContent=row[2]}
+function setMode(i){mode=i;t=0;running=false;last=null;$('overlay').checked=false;$('overlayLabel').hidden=i!==0;$('step').hidden=i===4;const m=modes[i];$('title').textContent=m.title;$('prompt').textContent=m.prompt;$('question').textContent=m.q;$('keywords').textContent='重要語句：'+m.key;$('answer').textContent=m.ans;$('answer').hidden=true;$('reveal').textContent='説明を確認する';$('reveal').setAttribute('aria-expanded','false');document.querySelectorAll('[data-mode]').forEach((el,j)=>{el.classList.toggle('active',i===j);el.setAttribute('aria-pressed',String(i===j))});update()}
+document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>setMode(+el.dataset.mode));$('overlay').onchange=update;$('play').onclick=()=>{if(running){running=false}else{if(t>=100)t=0;running=true;last=null}update()};$('reset').onclick=()=>{t=0;running=false;last=null;update()};$('step').onclick=()=>{running=false;last=null;let next=modes[mode].steps.find(v=>v>t+.1);t=next===undefined?0:next;update()};$('time').oninput=e=>{t=+e.target.value;running=false;last=null;update()};$('reveal').onclick=()=>{let show=$('answer').hidden;$('answer').hidden=!show;$('reveal').textContent=show?'説明を閉じる':'説明を確認する';$('reveal').setAttribute('aria-expanded',String(show))};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}};if(!document.documentElement.requestFullscreen)$('full').hidden=true;
+function frame(now){if(running){if(last!==null){t=Math.min(100,t+Math.min((now-last)/1000,.1)*100/modes[mode].duration);if(t>=100){if(mode===4)t=0;else running=false}update()}last=now}else last=null;requestAnimationFrame(frame)}
+setMode(0);requestAnimationFrame(frame);
+</script></body></html>
