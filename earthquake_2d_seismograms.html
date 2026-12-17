@@ -39,8 +39,8 @@ aside{display:grid;gap:13px}.stations{padding:0 12px 12px;display:grid;grid-temp
 #compareGraph{aspect-ratio:960/342;background:white;border:1px solid #d6dce2;border-radius:7px}
 .compare-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 16px 12px;flex-wrap:wrap}
 @media(max-width:620px){.compare-graph{padding:0 5px 8px}.compare-actions label{font-size:12px}.compare-actions .outline{font-size:12px;padding:7px}.compare-panel .panel-header{gap:8px}}
-@media print{body{background:white}header,.controls,.layout,.question,main>.info,.compare-actions,.compare-foot button{display:none!important} main{padding:0;max-width:none}.compare-panel{border:0;box-shadow:none;margin:0;break-inside:avoid}.compare-graph{padding:0}#compareGraph{border:none} .compare-foot{padding:4px 0}}
-</style>
+@media print{body{background:white}header,.controls,.question,main>.info,.compare-actions,.compare-foot button{display:none!important} main{padding:0;max-width:none}.compare-panel{border:0;box-shadow:none;margin:0;break-inside:avoid}.compare-graph{padding:0}#compareGraph{border:none} .compare-foot{padding:4px 0}}
+@media screen and (min-width:760px) and (orientation:landscape){body{height:100dvh;overflow:hidden}header{height:48px;padding:5px 12px}header h1{font-size:20px}header p{display:none}main{padding:6px 8px;max-width:none;height:calc(100dvh - 48px);display:flex;flex-direction:column;gap:5px}.controls{padding:5px 8px;margin:0;gap:8px;flex-wrap:nowrap;flex:none}.controls button{padding:6px 9px;font-size:13px;min-width:0}.time-wrap{order:0;flex-basis:auto;min-width:100px}.clock{font-size:17px;min-width:65px}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:8px;flex:1;min-height:0;align-items:stretch}.layout>section{display:flex;flex-direction:column;min-height:0}.panel-header{padding:6px 9px 4px;gap:4px}h2{font-size:15px}.sub{font-size:11px}.wave-legend{padding:0 8px 4px;gap:8px}.canvas-wrap{flex:1;min-height:0;padding:0 5px;display:flex;align-items:center;justify-content:center}#map{width:100%;height:100%;max-height:none;object-fit:contain}.info{font-size:11px;padding:4px 8px}aside{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1.12fr);gap:6px;min-height:0}.summary-panel,.question,main>.info{display:none}aside>section{min-height:0;display:flex;flex-direction:column}.stations{padding:0 6px 4px;gap:4px}.station{padding:3px 5px;gap:1px}.st-letter{height:20px;min-width:20px}.st-distance,.st-state{font-size:11px}.arrivals{padding:2px 6px 4px;gap:4px}.metric{padding:3px 5px}.metric span{font-size:10px}.metric strong{font-size:15px;margin:0}.graph-wrap,.compare-graph{flex:1;min-height:0;padding:0 5px 4px;display:flex;align-items:center;justify-content:center}#graph,#compareGraph{width:100%;height:100%;object-fit:contain}.observation-note{display:none}.compare-panel{margin:0}.compare-panel .panel-header{padding:5px 8px;gap:3px}.compare-actions{gap:5px}.compare-actions label{font-size:10px}.compare-actions input{width:13px;height:13px}.compare-actions button{font-size:10px;padding:3px 5px}.compare-foot{display:none}.header-actions .outline{padding:5px 8px;font-size:12px}}@media print{.layout{display:block!important}.layout>section,aside>section:not(.compare-panel){display:none!important}aside{display:block!important}}</style>
 </head>
 <body>
 <header>
@@ -50,7 +50,7 @@ aside{display:grid;gap:13px}.stations{padding:0 12px 12px;display:grid;grid-temp
 <main>
 <section class="controls" aria-label="再生操作">
 <button class="primary" id="play">▶ 地震発生</button>
-<button class="outline" id="reset">↺ リセット</button><button class="outline" id="compareJump">地震計の記録を比較 ↓</button>
+<button class="outline" id="reset">↺ リセット</button><button hidden id="compareJump">記録</button>
 <div class="time-wrap"><div class="clock" id="clock">0.0 <small>秒</small></div><input type="range" min="0" max="45" value="0" step="0.1" aria-label="地震発生からの経過時間" id="time"><span class="sub">45秒</span></div>
 <div class="speed" aria-label="再生速度"><button data-speed="1" aria-pressed="false">1倍</button><button data-speed="2" class="active" aria-pressed="true">2倍</button><button data-speed="4" aria-pressed="false">4倍</button></div>
 </section>
@@ -89,14 +89,14 @@ aside{display:grid;gap:13px}.stations{padding:0 12px 12px;display:grid;grid-temp
 <div class="summary-line"><span class="symbol s"></span><div><b style="color:var(--s)">S波・主要動</b>　遅く伝わり、進む向きに垂直な向きに振動（横波）。比較的大きな揺れ。</div></div>
 </div>
 </section>
-</aside>
-</div>
 <section class="panel compare-panel" id="comparison" aria-label="3地点の地震計の記録">
 <div class="panel-header"><div><h2>3地点の地震計の記録</h2><p class="sub" id="compareStatus" aria-live="polite">地震を発生させると、3地点の記録が蓄積されます。</p></div>
 <div class="compare-actions"><label><input type="checkbox" id="showDistance" checked> 震源距離</label><label><input type="checkbox" id="showAnswers"> P波・S波の到着と初期微動継続時間</label><button class="outline" id="printGraph">記録を印刷</button></div></div>
 <div class="compare-graph"><canvas id="compareGraph" width="960" height="342" aria-label="地点A、B、Cの地震波形を縦に並べた共通時間軸のグラフ"></canvas></div>
 <div class="compare-foot"><span class="sub">3地点とも同じ時間軸（地震発生からの経過時間）で比較。揺れの大きさは模式的に表示しています。</span><button class="outline" id="backToSim">↑ シミュレーションへ戻る</button></div>
-</section>
+</section></aside>
+</div>
+
 <div class="question"><strong>考えてみよう：</strong>震源から遠い地点ほど、P波が到着してからS波が到着するまでの時間はどうなるだろうか？</div>
 <div class="info" style="border:0;padding:8px 2px 0">※ 学習用の単純化したモデルです。波の速さは一定、振幅は見やすく誇張しています。実際の波は地中を立体的に広がり、地盤や震源の条件によって揺れ方が変わります。</div>
 </main>
@@ -258,7 +258,7 @@ $('showP').addEventListener('change',update);$('showS').addEventListener('change
 $('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(e){console.log('Fullscreen not supported')}});
 document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'⛶ 全画面解除':'⛶ 全画面';update()});
 if(!document.documentElement.requestFullscreen)$('fullscreen').hidden=true;
-function loop(now){if(playing){if(prev!==null){t=Math.min(END,t+Math.min(.12,(now-prev)/1000)*speed);if(t>=END){playing=false;requestAnimationFrame(()=>$('comparison').scrollIntoView({behavior:'smooth',block:'start'}))}update()}prev=now}else prev=null;requestAnimationFrame(loop)}
+function loop(now){if(playing){if(prev!==null){t=Math.min(END,t+Math.min(.12,(now-prev)/1000)*speed);if(t>=END){playing=false}update()}prev=now}else prev=null;requestAnimationFrame(loop)}
 $('showDistance').addEventListener('change',drawComparison);
 $('showAnswers').addEventListener('change',drawComparison);
 $('compareJump').addEventListener('click',()=>$('comparison').scrollIntoView({behavior:'smooth',block:'start'}));
