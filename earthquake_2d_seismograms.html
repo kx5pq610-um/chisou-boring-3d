@@ -9,7 +9,7 @@
 :root{--bg:#f3f6fa;--panel:#fff;--ink:#182b40;--muted:#536a80;--line:#dce5ed;--p:#087caf;--s:#c64e0d;--navy:#15334b;--radius:15px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #55a9e9;outline-offset:3px}
 header{background:#fff;border-bottom:1px solid var(--line);padding:16px clamp(14px,3vw,38px);display:flex;align-items:center;justify-content:space-between;gap:16px}
-h1{margin:0;font-size:clamp(21px,2.5vw,32px);letter-spacing:.03em;line-height:1.2}header p{margin:5px 0 0;color:var(--muted);font-size:14px}.header-actions{display:flex;gap:8px}.outline{border:1px solid #c8d6e3;background:white;color:var(--ink);padding:9px 13px;border-radius:9px;font-weight:650;white-space:nowrap}
+h1{margin:0;font-size:clamp(21px,2.5vw,32px);letter-spacing:.03em;line-height:1.2}header p{margin:5px 0 0;color:var(--muted);font-size:14px}.header-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}.header-actions a{font-size:14px}.outline{border:1px solid #c8d6e3;background:white;color:var(--ink);padding:9px 13px;border-radius:9px;font-weight:650;white-space:nowrap}
 main{max-width:1600px;margin:auto;padding:16px clamp(10px,2.5vw,30px) 22px}
 .controls{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:13px;box-shadow:0 3px 10px #203d5310;flex-wrap:wrap}
 button.primary{border:0;background:var(--navy);color:white;min-width:126px;padding:12px 18px;border-radius:10px;font-weight:750;font-size:17px}
@@ -28,7 +28,7 @@ aside{display:grid;gap:13px}.stations{padding:0 12px 12px;display:grid;grid-temp
 .rule{height:1px;background:var(--line)}.summary{padding:12px 14px;display:grid;gap:8px}.summary-line{display:flex;gap:9px;align-items:flex-start;line-height:1.45;font-size:14px}.symbol{min-width:13px;height:13px;border-radius:50%;margin-top:4px;background:var(--p)}.symbol.s{background:var(--s)}.summary-line b{margin-right:3px}.question{margin:13px 0 0;border:1px solid #cbdce8;background:#eaf2f9;border-radius:11px;padding:11px 14px;font-size:15px;line-height:1.65}.question strong{color:#1b4362}
 @media(min-width:1050px) and (max-height:790px){header{padding-top:10px;padding-bottom:10px}main{padding-top:10px}.controls{padding-top:8px;padding-bottom:8px}.panel-header{padding-top:10px}#map{max-height:calc(100vh - 258px);object-fit:contain}.question{margin-top:9px}}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.time-wrap{order:3;flex-basis:100%}aside{grid-template-columns:1fr 1fr}.summary-panel{grid-column:1/-1}.question{font-size:14px}}
-@media(max-width:620px){header{align-items:flex-start}.header-actions button{font-size:12px;padding:7px}header p{font-size:12px}.controls{gap:8px;padding:10px}button.primary{min-width:110px;padding:10px;font-size:15px}.speed button{padding:6px 8px}aside{grid-template-columns:1fr}.summary-panel{grid-column:auto}.panel-header{padding:12px 12px 9px}h2{font-size:17px}.wave-legend{padding-left:12px;gap:8px}.wave-control{font-size:13px}.canvas-wrap{padding:0 5px 7px}.clock{font-size:20px}.metric strong{font-size:22px}}
+@media(max-width:620px){header{align-items:flex-start}.header-actions button,.header-actions a{font-size:12px;padding:7px}header p{font-size:12px}.controls{gap:8px;padding:10px}button.primary{min-width:110px;padding:10px;font-size:15px}.speed button{padding:6px 8px}aside{grid-template-columns:1fr}.summary-panel{grid-column:auto}.panel-header{padding:12px 12px 9px}h2{font-size:17px}.wave-legend{padding-left:12px;gap:8px}.wave-control{font-size:13px}.canvas-wrap{padding:0 5px 7px}.clock{font-size:20px}.metric strong{font-size:22px}}
 
 .compare-panel{margin-top:14px;scroll-margin-top:12px}
 .compare-panel .panel-header{padding-bottom:12px}
@@ -45,7 +45,7 @@ aside{display:grid;gap:13px}.stations{padding:0 12px 12px;display:grid;grid-temp
 <body>
 <header>
 <div><h1>地震の波の伝わり方</h1><p>震源から広がるP波とS波を観察しよう</p></div>
-<div class="header-actions"><button class="outline" id="fullscreen" title="画面全体に表示">⛶ 全画面</button></div>
+<div class="header-actions"><a class="outline" href="earthquake_japan_tsunami.html" style="text-decoration:none">日本列島・津波 →</a><button class="outline" id="fullscreen" title="画面全体に表示">⛶ 全画面</button></div>
 </header>
 <main>
 <section class="controls" aria-label="再生操作">
